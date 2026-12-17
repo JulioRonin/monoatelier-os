@@ -464,3 +464,14 @@ export interface PrecioEstimador {
   activo: boolean;
   actualizado?: string;
 }
+
+/** Cuenta de cliente creada en el sitio público (tabla cuentas_cliente). */
+export interface CuentaCliente {
+  id: string;
+  correo: string;
+  nombre: string;
+  telefono: string;
+  /** id del cliente del directorio con el que el equipo la ligó; null = sin ligar */
+  clientId: string | null;
+  creada: string;
+}

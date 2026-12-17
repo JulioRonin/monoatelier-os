@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../lib/api';
 import { Client, FiscalRegime } from '../types';
 import { Plus, User, Mail, Phone, Search, PenTool, Trash2 } from 'lucide-react';
+import CuentasSitio from '../components/CuentasSitio';
 
 const REGIME_DESCRIPTIONS: { [key: string]: string } = {
     '601': 'General de Ley Personas Morales',
@@ -254,6 +255,8 @@ const Clients: React.FC = () => {
                     ))}
                 </div>
             )}
+
+            {!loading && <CuentasSitio clients={clients} />}
         </div>
     );
 };

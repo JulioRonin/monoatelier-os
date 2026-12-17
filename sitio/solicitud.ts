@@ -11,6 +11,7 @@
  */
 
 import { cargarPrecios, estimar, cifra, detalle, type Estimado, type PrecioPublico } from './estimador';
+import { sesionCliente, recordarSolicitud, type SesionCliente } from './sesion';
 
 const WHATSAPP = '526565736505';
 const MAX_FOTO = 8 * 1024 * 1024;
@@ -104,11 +105,12 @@ const enlaceWhatsApp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${enco
 
 interface Resultado { guardada: boolean; fotoSubida: boolean; }
 
-async function guardar(s: Solicitud, foto: File | null): Promise<Resultado> {
+async function guardar(s: Solicitud, foto: File | null, sesion: SesionCliente | null): Promise<Resultado> {
     const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
     const llave = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
     if (!url || !llave) return { guardada: false, fotoSubida: false };
-    const cabeceras = { apikey: llave, Authorization: `Bearer ${llave}` };
+    // con sesión de cliente la solicitud viaja a su nombre y queda en su cuenta
+    const cabeceras = { apikey: llave, Authorization: `Bearer ${sesion?.token ?? llave}` };
 
     // la foto primero: si falla, la solicitud se guarda igual y se dice
     let fotoSubida = false;
@@ -236,6 +238,16 @@ export function iniciarSolicitud(form: HTMLFormElement) {
             detalle(e, precios, valor('tipo')) + (e.incluye ? ` ${e.incluye.replace(/\.?$/, '.')}` : '');
     };
     cargarPrecios().then(p => { precios = p; pintarEstimado(); });
+
+    // ── sesión de cliente: rellena el contacto y liga la solicitud ────────
+    let sesion: SesionCliente | null = null;
+    sesionCliente().then(s => {
+        sesion = s;
+        if (!s) return;
+        for (const [n, v] of [['nombre', s.nombre], ['telefono', s.telefono], ['correo', s.correo]] as const) {
+            if (v && !campo(n).value) campo(n).value = v;
+        }
+    });
     form.addEventListener('input', e => {
         if (['largo', 'tipo', 'sin_medidas'].includes((e.target as HTMLInputElement).name)) pintarEstimado();
     });
@@ -317,7 +329,9 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         enviar.firstChild!.textContent = 'Enviando ';
         let r: Resultado = { guardada: false, fotoSubida: false };
         try {
-            r = esRobot ? { guardada: true, fotoSubida: !!foto } : await guardar(solicitud, foto);
+            // se pide otra vez por si el token caducó mientras llenaba el formulario
+            if (sesion) sesion = await sesionCliente();
+            r = esRobot ? { guardada: true, fotoSubida: !!foto } : await guardar(solicitud, foto, sesion);
         } catch (err) {
             console.warn('La solicitud no se guardó:', err);
         }
@@ -342,6 +356,24 @@ export function iniciarSolicitud(form: HTMLFormElement) {
                 ? 'Tu solicitud quedó registrada, pero la foto no subió. Mándanosla por WhatsApp con el botón de abajo y la unimos a tu solicitud.'
                 : 'Un diseñador del estudio revisa tu solicitud y te escribe por WhatsApp. Si quieres adelantar la conversación, escríbenos tú.')
             : 'No pudimos registrar tu solicitud en línea. No se perdió nada: el botón abre WhatsApp con todo lo que escribiste, listo para enviar.';
+        // seguimiento: con sesión ya está en su cuenta; sin sesión, se recuerda
+        // en este navegador para unirla cuando la cree
+        const finCuenta = $('[data-fin-cuenta]');
+        finCuenta.replaceChildren();
+        finCuenta.hidden = !r.guardada || esRobot;
+        if (r.guardada && !esRobot) {
+            const a = document.createElement('a');
+            if (sesion) {
+                a.href = './cuenta/';
+                a.textContent = 'Ver en mi cuenta';
+                finCuenta.append('Ya quedó en tu cuenta. ', a, '.');
+            } else {
+                recordarSolicitud(solicitud.id);
+                a.href = './cuenta/?modo=crear';
+                a.textContent = 'Crea tu cuenta';
+                finCuenta.append(a, ' para seguir esta solicitud y el avance de tu proyecto.');
+            }
+        }
         const folio = $('[data-fin-folio]');
         folio.textContent = `Solicitud ${folioDe(solicitud.id)}`;
         folio.hidden = !r.guardada;

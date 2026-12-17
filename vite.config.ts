@@ -36,6 +36,8 @@ export default defineConfig(({ mode }) => {
             main: path.resolve(__dirname, 'index.html'),
             sitio: path.resolve(__dirname, 'sitio/index.html'),
             privacidad: path.resolve(__dirname, 'sitio/privacidad/index.html'),
+            terminos: path.resolve(__dirname, 'sitio/terminos/index.html'),
+            cuenta: path.resolve(__dirname, 'sitio/cuenta/index.html'),
           },
         },
       },

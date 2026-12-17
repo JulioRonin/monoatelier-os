@@ -20,6 +20,10 @@ un poco de TypeScript.
 | Tabla y bucket de solicitudes | `supabase/migrations/20261217_solicitudes_web.sql` |
 | Cotización estimada: precios públicos y cálculo | `sitio/estimador.ts`, `supabase/migrations/20261218_estimador_web.sql` |
 | Dónde se deciden los precios públicos | plataforma → **Precios → Estimador del sitio** (`components/EstimadorSitio.tsx`) |
+| Cuenta de cliente: registro, entrada y panel | `sitio/cuenta/` |
+| Funciones y permisos de las cuentas | `supabase/migrations/20261219_cuentas_cliente.sql` |
+| Dónde se liga una cuenta con su cliente | plataforma → **Clients → Cuentas del sitio** (`components/CuentasSitio.tsx`) |
+| Términos y condiciones (**borrador**) | `sitio/terminos/index.html` |
 | Dónde se atienden | plataforma → **Solicitudes** (`pages/Solicitudes.tsx`) |
 
 La identidad sale de la plantilla de cotización: tinta azul marino, las tres
@@ -60,6 +64,58 @@ estimada: *"Desde $9,120 MXN + IVA — 3.2 m × $2,850 por metro lineal"*.
 Para activarla: corre `supabase/migrations/20261218_estimador_web.sql` y
 publica los tipos que quieras desde Precios.
 
+## Cuenta de cliente
+
+En `/sitio/cuenta/` un cliente crea su cuenta (nombre, correo, WhatsApp y
+contraseña), confirma su correo y entra a su panel:
+
+- **Sus solicitudes**, con folio, medidas, el estimado que vio y en qué van
+  (Recibida, En conversación, Cotizada, Cerrada).
+- **Sus proyectos**, cuando el equipo liga su cuenta con su ficha del
+  directorio: la fase en que va, la fecha de entrega, su cotización (partidas
+  y subtotal) y el botón para ver su diseño en 3D y realidad aumentada.
+- **Sus datos**: nombre y WhatsApp.
+
+Lo que conviene saber:
+
+- **El cliente no lee ninguna tabla.** Todo le llega de la función
+  `mi_cuenta()`, que sólo entrega lo de quien tiene la sesión. Nunca ve
+  costos, márgenes, presupuesto interno ni notas.
+- **Qué proyectos ve lo decide el equipo.** En la plataforma, *Clients →
+  Cuentas del sitio*, se liga la cuenta con un cliente del directorio. Si el
+  correo coincide se sugiere, pero no se liga sola. Sin liga, la cuenta sólo
+  ve sus solicitudes.
+- **Proyecto con cotización y 3D.** La cotización sale del proyecto
+  (`projects.quote_id`); el diseño, del modelo de Forge publicado y ligado al
+  proyecto. Si falta alguno, esa parte simplemente no aparece.
+- **Solicitudes de antes de registrarse.** El navegador las recuerda y las
+  une a la cuenta al entrar. Las que se mandan con sesión quedan ligadas solas.
+- **Sesión aparte de la plataforma.** La cuenta de cliente guarda su sesión
+  con otra llave (`mono-cuenta`): entrar al sitio no abre ni cierra la sesión
+  del equipo.
+- Los beneficios y descuentos de miembros todavía no existen: el sitio los
+  anuncia como "Próximamente".
+
+Para activarla:
+
+1. Corre `supabase/migrations/20261219_cuentas_cliente.sql`.
+2. Supabase → Authentication → **URL Configuration → Redirect URLs**: agrega
+   `https://<tu-dominio>/sitio/cuenta/`. Sin eso, el enlace del correo de
+   confirmación abre el login de la plataforma en vez de la cuenta.
+3. Supabase → Authentication → Sign In / Providers → Email: "Confirm email"
+   **activado** (ya lo pedía la migración de Auth).
+4. **Antes de lanzar**: configura un servidor de correo propio (SMTP) en
+   Supabase. El correo que trae Supabase de fábrica sólo deja mandar unos
+   cuantos por hora y es para pruebas: con él, el tercer cliente que se
+   registre en la misma hora no recibe su confirmación.
+
+Mientras la migración no esté, la página dice que el acceso de clientes aún
+no está activo y ofrece WhatsApp.
+
+Cuando el sitio viva en `monoatelier.com.mx` y la plataforma en otro dominio,
+el botón "Ver mi diseño en 3D y AR" (hoy `/?ar=<id>`, mismo dominio) tiene que
+apuntar al dominio de la plataforma.
+
 ## Publicar fotos de proyectos
 
 1. Exporta cada foto en WEBP, proporción 4:5, de unos 1600 px de alto.
@@ -87,6 +143,9 @@ cambia nada, y hacerlo mal deja al equipo sin login.
 - [ ] Fotos reales de proyectos (hoy hay composiciones de marca en su lugar).
 - [ ] Aviso de privacidad: falta razón social y domicilio del responsable, y
       quitar el recuadro rojo de "Borrador".
+- [ ] Términos y condiciones: es un borrador armado con la plantilla de
+      cotización y el documento de entrega; falta revisión y quitar el recuadro.
+- [ ] Servidor de correo propio en Supabase (ver *Cuenta de cliente*).
 - [ ] Decidir si el sitio muestra la dirección del taller (hoy sólo dice
       "Cd. Juárez · visitas con cita").
 - [ ] Confirmar teléfono y correo de contacto (salen de la plantilla).
@@ -97,8 +156,8 @@ cambia nada, y hacerlo mal deja al equipo sin login.
 |---|---|---|
 | 2 | Estimado por **nivel de acabado** (melamina, laca, alto brillo, madera) y con cubierta, no sólo por metro | un precio público por nivel |
 | 2 | **Tu referencia, leída**: el cliente sube su foto y recibe la ficha (qué se fabrica tal cual, qué no) — el mismo lector de Forge | costo por lectura; límite por persona |
-| 3 | **Cuenta de cliente**: registro, seguimiento del proyecto, cotización, contrato y documentos; AR de su diseño | Supabase Auth con rol de cliente |
-| 3 | Términos y condiciones y contrato en línea, con aceptación registrada | texto legal |
+| 3 | Contrato en línea con aceptación registrada, y documentos del proyecto (entrega, factura) en la cuenta | texto del contrato |
+| 3 | Aviso al equipo cuando llega una solicitud o se registra alguien (correo o Discord) | elegir el canal |
 | 4 | **Pagos en línea** (anticipo y parcialidades) ligados a la factura y al REP | elegir pasarela: Stripe, Mercado Pago o Conekta |
 | 4 | Membresía con beneficios y preventas | reglas de descuento |
 | 5 | Tienda de piezas de línea | catálogo, inventario, envíos |

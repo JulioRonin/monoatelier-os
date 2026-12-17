@@ -1,7 +1,7 @@
 
 import { supabase } from './supabaseClient';
 import { createClient } from '@supabase/supabase-js';
-import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador } from '../types';
+import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador, CuentaCliente } from '../types';
 import type { CfdiExterno } from './cfdi';
 
 // --- MAPPING HELPERS ---
@@ -738,7 +738,8 @@ export const api = {
             if (!data || !data.id) {
                 await supabase.auth.signOut();
                 throw new Error('Tu cuenta existe pero no tiene perfil en Mono Atelier OS '
-                    + '(o tu correo no está confirmado). Pide a un administrador que te dé de alta.');
+                    + '(o tu correo no está confirmado). Pide a un administrador que te dé de alta. '
+                    + 'Si eres cliente, tu cuenta se abre en ' + window.location.origin + '/sitio/cuenta/');
             }
             return mapUser(data);
         },
@@ -1269,6 +1270,34 @@ export const api = {
             estimadoDesde: d.estimado_desde == null ? null : Number(d.estimado_desde),
             estimadoHasta: d.estimado_hasta == null ? null : Number(d.estimado_hasta),
         }));
+    },
+
+    /** Cuentas de cliente creadas en el sitio, la más nueva primero. */
+    async getCuentasCliente(): Promise<CuentaCliente[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase
+            .from('cuentas_cliente').select('*').order('creada', { ascending: false });
+        if (error) throw error;
+        return (data || []).map((d: any): CuentaCliente => ({
+            id: d.id,
+            correo: d.correo,
+            nombre: d.nombre,
+            telefono: d.telefono || '',
+            clientId: d.client_id == null ? null : String(d.client_id),
+            creada: d.creada,
+        }));
+    },
+
+    /**
+     * Liga una cuenta del sitio con un cliente del directorio (o la desliga con
+     * null). De esa liga depende qué proyectos ve el cliente en su cuenta.
+     */
+    async vincularCuentaCliente(cuentaId: string, clientId: string | null): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('cuentas_cliente')
+            .update({ client_id: clientId }).eq('id', cuentaId).select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('La cuenta no se actualizó: tu sesión no tiene permiso o ya no existe.');
     },
 
     /** Precios que el sitio público anuncia, activos o no. Lanza si falla. */
