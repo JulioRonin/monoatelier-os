@@ -18,6 +18,8 @@ un poco de TypeScript.
 | Visor 3D de una cocina real del motor (se descarga al pedirlo) | `sitio/demo3d.ts`, `sitio/demo-cocina.json` |
 | Aviso de privacidad (**borrador**) | `sitio/privacidad/index.html` |
 | Tabla y bucket de solicitudes | `supabase/migrations/20261217_solicitudes_web.sql` |
+| Cotización estimada: precios públicos y cálculo | `sitio/estimador.ts`, `supabase/migrations/20261218_estimador_web.sql` |
+| Dónde se deciden los precios públicos | plataforma → **Precios → Estimador del sitio** (`components/EstimadorSitio.tsx`) |
 | Dónde se atienden | plataforma → **Solicitudes** (`pages/Solicitudes.tsx`) |
 
 La identidad sale de la plantilla de cotización: tinta azul marino, las tres
@@ -36,6 +38,27 @@ Mientras la migración no esté, el sitio **no pierde la solicitud**: en vez de
 "ya la tenemos" le ofrece al cliente mandarla por WhatsApp con todo lo que
 escribió. `node prueba-sitio.mjs` comprueba que la llave pública sólo puede
 insertar una solicitud nueva y nunca leer.
+
+## Cotización estimada
+
+Mientras el cliente llena el paso de medidas, el sitio le enseña una inversión
+estimada: *"Desde $9,120 MXN + IVA — 3.2 m × $2,850 por metro lineal"*.
+
+- Los precios salen de `estimador_web`, la lista de precios **pública**. No es
+  la lista maestra: es lo que decides anunciar por tipo de espacio.
+- Se editan en la plataforma, **Precios → Estimador del sitio**: se cobra por
+  metro lineal o por pieza, precio *desde*, precio *hasta* opcional (con él el
+  sitio dice "Entre X y Y") y una nota de qué incluye.
+- **Nada se publica solo.** La migración propone el precio base de tus
+  servicios Cocina, Closet y Muebles de Baño, pero sin activar. El sitio no
+  enseña un estimado hasta que revises la cifra y marques *Publicado*.
+- Un tipo sin publicar (o sin precio) no enseña estimado; la solicitud
+  funciona igual.
+- El estimado que vio el cliente queda guardado en su solicitud y aparece en
+  su tarjeta. Lo calcula la base al guardar, no el navegador.
+
+Para activarla: corre `supabase/migrations/20261218_estimador_web.sql` y
+publica los tipos que quieras desde Precios.
 
 ## Publicar fotos de proyectos
 
@@ -72,7 +95,7 @@ cambia nada, y hacerlo mal deja al equipo sin login.
 
 | Fase | Qué | Depende de |
 |---|---|---|
-| 2 | **Cotización estimada al instante**: rango de inversión según tipo, metros y acabado, calculado en el servidor con la lista de precios | decidir si se publican rangos de precio |
+| 2 | Estimado por **nivel de acabado** (melamina, laca, alto brillo, madera) y con cubierta, no sólo por metro | un precio público por nivel |
 | 2 | **Tu referencia, leída**: el cliente sube su foto y recibe la ficha (qué se fabrica tal cual, qué no) — el mismo lector de Forge | costo por lectura; límite por persona |
 | 3 | **Cuenta de cliente**: registro, seguimiento del proyecto, cotización, contrato y documentos; AR de su diseño | Supabase Auth con rol de cliente |
 | 3 | Términos y condiciones y contrato en línea, con aceptación registrada | texto legal |

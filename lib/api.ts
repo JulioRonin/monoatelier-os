@@ -1,7 +1,7 @@
 
 import { supabase } from './supabaseClient';
 import { createClient } from '@supabase/supabase-js';
-import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud } from '../types';
+import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador } from '../types';
 import type { CfdiExterno } from './cfdi';
 
 // --- MAPPING HELPERS ---
@@ -1266,7 +1266,40 @@ export const api = {
             ciudad: d.ciudad || '',
             estado: d.estado,
             notasInternas: d.notas_internas || '',
+            estimadoDesde: d.estimado_desde == null ? null : Number(d.estimado_desde),
+            estimadoHasta: d.estimado_hasta == null ? null : Number(d.estimado_hasta),
         }));
+    },
+
+    /** Precios que el sitio público anuncia, activos o no. Lanza si falla. */
+    async getEstimadorWeb(): Promise<PrecioEstimador[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('estimador_web').select('*');
+        if (error) throw error;
+        return (data || []).map((d: any): PrecioEstimador => ({
+            tipo: d.tipo,
+            unidad: d.unidad,
+            precioDesde: Number(d.precio_desde),
+            precioHasta: d.precio_hasta == null ? null : Number(d.precio_hasta),
+            incluye: d.incluye || '',
+            activo: !!d.activo,
+            actualizado: d.actualizado,
+        }));
+    },
+
+    async guardarEstimadorWeb(p: PrecioEstimador): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('estimador_web').upsert({
+            tipo: p.tipo,
+            unidad: p.unidad,
+            precio_desde: p.precioDesde,
+            precio_hasta: p.precioHasta,
+            incluye: p.incluye.trim() || null,
+            activo: p.activo,
+            actualizado: new Date().toISOString(),
+        }, { onConflict: 'tipo' }).select('tipo');
+        if (error) throw error;
+        if (!data?.length) throw new Error('El precio no se guardó: tu sesión no tiene permiso.');
     },
 
     async actualizarSolicitudWeb(id: string, cambios: { estado?: EstadoSolicitud; notasInternas?: string }): Promise<void> {

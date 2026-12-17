@@ -391,6 +391,15 @@
           </div>
           <label class="casilla"><input type="checkbox" name="sin_medidas" /><span>Aún no tengo
               medidas</span></label>
+          <!-- sólo aparece si ese tipo de espacio tiene precio publicado
+               (plataforma → Precios → Estimador del sitio) -->
+          <aside class="estimado" data-estimado hidden aria-live="polite">
+            <p class="mono">Inversión estimada</p>
+            <p class="estimado__cifra" data-estimado-cifra></p>
+            <p class="estimado__detalle" data-estimado-detalle></p>
+            <p class="estimado__nota">Es una referencia para empezar la conversación. La cotización final depende de
+              materiales, acabados y de las medidas que confirmemos en tu espacio.</p>
+          </aside>
           <div class="campos campos--dos">
             <label class="campo">
               <span>Etapa del espacio</span>
@@ -483,6 +492,7 @@
           </svg>
           <h3 data-fin-titulo></h3>
           <p data-fin-texto></p>
+          <p class="solicitud__fin-estimado" data-fin-estimado hidden></p>
           <p class="mono" data-fin-folio></p>
           <a class="boton" data-fin-whatsapp target="_blank" rel="noopener">Continuar por WhatsApp <span
               aria-hidden="true">→</span></a>

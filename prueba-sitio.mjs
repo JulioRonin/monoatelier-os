@@ -36,6 +36,12 @@ await db.exec(`
     password text, full_name text, role text, avatar_url text, created_at timestamptz default now());
   insert into public.users (email, full_name, role) values ('julio@mono.mx', 'Julio', 'Super User');
   create table public.forge_models (id uuid primary key, name text, glb_url text, usdz_url text);
+  create table public.services (id uuid primary key default gen_random_uuid(), name text,
+    base_price numeric, units text, active boolean default true);
+  insert into public.services (name, base_price, units, active) values
+    ('Cocina', 2850, 'Mt Lineal', true), ('Closet', 2000, 'Mt Lineal', true),
+    ('Muebles de Baño', 3490, 'pz', true), ('Cocina', 100, 'Mt Lineal', false),
+    ('Cubierta de Cocina', 3500, 'Mt Lineal', true);
   insert into auth.users values
     ('aaaaaaaa-0000-0000-0000-000000000001', 'julio@mono.mx', now()),
     ('aaaaaaaa-0000-0000-0000-000000000009', 'extrano@x.com', now());
@@ -136,5 +142,62 @@ r = await como('service_role', null, `select public, file_size_limit, allowed_mi
 ok(r.filas?.[0]?.public === false && Number(r.filas[0].file_size_limit) === 8388608 && r.filas[0].allowed_mime_types.length === 3,
    'el bucket es privado, de 8 MB y sólo imágenes');
 
+// ── 7. cotización estimada ──────────────────────────────────────────────
+const estimador = readFileSync('supabase/migrations/20261218_estimador_web.sql', 'utf8');
+await db.exec(estimador);
+await db.exec(estimador); // idempotente
+r = await como('service_role', null, 'select tipo, unidad, precio_desde::float, precio_hasta, activo from public.estimador_web order by tipo');
+ok(JSON.stringify(r.filas) === JSON.stringify([
+     { tipo: 'bano', unidad: 'pieza', precio_desde: 3490, precio_hasta: null, activo: false },
+     { tipo: 'closet', unidad: 'ml', precio_desde: 2000, precio_hasta: null, activo: false },
+     { tipo: 'cocina', unidad: 'ml', precio_desde: 2850, precio_hasta: null, activo: false }]),
+   'propone cocina 2850/ml, closet 2000/ml y baño 3490/pieza desde tus servicios activos: ' + JSON.stringify(r.filas?.map(f => f.tipo + ' ' + f.precio_desde)));
+ok(r.filas?.every(f => f.activo === false), 'y NADA queda publicado hasta que lo actives');
+r = await como('anon', null, 'select * from public.estimador_web');
+ok(r.filas?.length === 0, 'sin activar, el sitio no ve ningún precio');
+
+const E1 = '21111111-2222-4333-8444-555555555555', E2 = '22111111-2222-4333-8444-555555555555',
+      E3 = '23111111-2222-4333-8444-555555555555', E4 = '24111111-2222-4333-8444-555555555555',
+      E5 = '25111111-2222-4333-8444-555555555555', E6 = '26111111-2222-4333-8444-555555555555';
+await como('anon', null, ...insertar(E1));
+r = await como('service_role', null, 'select estimado_desde from public.solicitudes_web where id = $1', [E1]);
+ok(r.filas?.[0]?.estimado_desde === null, 'una solicitud sin precios publicados entra sin estimado');
+
+// Julio revisa y publica; una cuenta ajena no puede
+r = await como('authenticated', EXTRANO, `update public.estimador_web set activo = true returning tipo`);
+ok(r.error || r.filas.length === 0, 'una cuenta que no es del equipo no puede publicar precios');
+r = await como('authenticated', JULIO, `update public.estimador_web set activo = true where tipo in ('cocina', 'bano') returning tipo`);
+ok(r.filas?.length === 2, 'el equipo publica cocina y baño');
+r = await como('anon', null, 'select tipo from public.estimador_web order by tipo');
+ok(r.filas?.map(f => f.tipo).join() === 'bano,cocina', 'el sitio ve sólo lo publicado (closet sigue oculto)');
+r = await como('anon', null, `update public.estimador_web set precio_desde = 1 returning tipo`);
+ok(r.error || r.filas.length === 0, 'el sitio no puede cambiar un precio');
+r = await como('anon', null, `insert into public.estimador_web (tipo, unidad, precio_desde, activo) values ('mueble', 'pieza', 1, true)`);
+ok(r.error, 'ni publicar uno propio');
+r = await como('authenticated', JULIO, `update public.estimador_web set precio_hasta = 100 where tipo = 'cocina'`);
+ok(r.error, 'un "hasta" menor que el "desde" no se puede guardar');
+
+// el estimado lo calcula la base
+await como('anon', null, ...insertar(E2));                       // cocina 3.2 m
+r = await como('service_role', null, 'select estimado_desde::float d, estimado_hasta h from public.solicitudes_web where id = $1', [E2]);
+ok(r.filas?.[0]?.d === 9120 && r.filas[0].h === null, `cocina de 3.2 m → desde $9,120 (3.2 × 2850): ${JSON.stringify(r.filas?.[0])}`);
+await como('authenticated', JULIO, `update public.estimador_web set precio_hasta = 4500 where tipo = 'cocina'`);
+await como('anon', null, ...insertar(E3));
+r = await como('service_role', null, 'select estimado_desde::float d, estimado_hasta::float h from public.solicitudes_web where id = $1', [E3]);
+ok(r.filas?.[0]?.d === 9120 && r.filas[0].h === 14400, `con rango → entre $9,120 y $14,400: ${JSON.stringify(r.filas?.[0])}`);
+await como('anon', null, ...insertar(E4, { tipo: 'bano', largo_m: 1.8 }));
+r = await como('service_role', null, 'select estimado_desde::float d from public.solicitudes_web where id = $1', [E4]);
+ok(r.filas?.[0]?.d === 3490, 'un baño va por pieza: $3,490 sin multiplicar por el largo');
+await como('anon', null, ...insertar(E5, { largo_m: null, sin_medidas: true }));
+r = await como('service_role', null, 'select estimado_desde d from public.solicitudes_web where id = $1', [E5]);
+ok(r.filas?.[0]?.d === null, 'una cocina sin medidas no lleva total (el cliente sólo vio el precio por metro)');
+await como('anon', null, ...insertar(E6, { tipo: 'closet' }));
+r = await como('service_role', null, 'select estimado_desde d from public.solicitudes_web where id = $1', [E6]);
+ok(r.filas?.[0]?.d === null, 'closet, sin publicar, no lleva estimado');
+r = await como('anon', null, ...insertar(OTRA, { estimado_desde: 1 }));
+ok(r.error, 'y el navegador no puede mandar su propio "estimado"');
+r = await como('authenticated', JULIO, `update public.solicitudes_web set estado = 'cotizada' where id = $1 returning estimado_desde::float d`, [E2]);
+ok(r.filas?.[0]?.d === 9120, 'atender la solicitud no recalcula lo que vio el cliente');
+
 if (fallas.length) { console.error(`\n✗ ${fallas.length} fallas`); process.exit(1); }
-console.log('\n✓ el sitio sólo puede dejar una solicitud nueva con su foto; leer y atender es del equipo.');
+console.log('\n✓ el sitio sólo puede dejar una solicitud nueva con su foto y leer los precios publicados;\n  leer, atender y decidir qué se anuncia es del equipo.');

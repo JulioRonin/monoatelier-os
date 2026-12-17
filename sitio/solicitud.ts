@@ -10,6 +10,8 @@
  * migración), el resumen completo se ofrece por WhatsApp.
  */
 
+import { cargarPrecios, estimar, cifra, detalle, type Estimado, type PrecioPublico } from './estimador';
+
 const WHATSAPP = '526565736505';
 const MAX_FOTO = 8 * 1024 * 1024;
 const TIPOS_FOTO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -77,7 +79,7 @@ function uuid(): string {
 }
 
 /** El mismo resumen que se guarda, en texto: es lo que viaja por WhatsApp. */
-export function resumen(s: Solicitud, conFoto: boolean): string {
+export function resumen(s: Solicitud, conFoto: boolean, estimado: Estimado | null = null): string {
     const lineas = [
         `Hola, soy ${s.nombre}. Quiero cotizar con Mono Atelier.`,
         '',
@@ -92,6 +94,7 @@ export function resumen(s: Solicitud, conFoto: boolean): string {
     if (s.etapa) lineas.push(`Etapa: ${NOMBRE_ETAPA[s.etapa] ?? s.etapa}`);
     if (s.inversion) lineas.push(`Inversión prevista: ${NOMBRE_INVERSION[s.inversion] ?? s.inversion}`);
     if (s.ciudad) lineas.push(`Ciudad: ${s.ciudad}`);
+    if (estimado) lineas.push(`Estimado que vi en el sitio: ${cifra(estimado)}${estimado.largo === null && estimado.unidad === 'ml' ? ' por metro lineal' : ''}`);
     if (s.descripcion) lineas.push('', s.descripcion);
     if (conFoto) lineas.push('', 'Les mando mi foto de referencia por aquí.');
     return lineas.join('\n');
@@ -210,10 +213,34 @@ export function iniciarSolicitud(form: HTMLFormElement) {
     sinMedidas.addEventListener('change', () => {
         campo('largo').disabled = campo('alto').disabled = sinMedidas.checked;
         error('medidas', null);
+        pintarEstimado();
+    });
+
+    const valor = (n: string) => (new FormData(form).get(n) ?? '').toString().trim();
+
+    // ── cotización estimada ───────────────────────────────────────────────
+    // Aparece sola en el paso de medidas si ese tipo de espacio tiene precio
+    // publicado. Si no lo tiene (o la tabla no responde) no se enseña nada.
+    let precios: PrecioPublico[] = [];
+    const cajaEstimado = $('[data-estimado]');
+    const estimadoActual = (): Estimado | null => {
+        const largo = sinMedidas.checked ? null : aMetros(valor('largo'));
+        return estimar(precios, valor('tipo'), largo !== null && largo <= 60 ? largo : null);
+    };
+    const pintarEstimado = () => {
+        const e = estimadoActual();
+        cajaEstimado.hidden = !e;
+        if (!e) return;
+        $('[data-estimado-cifra]').textContent = cifra(e);
+        $('[data-estimado-detalle]').textContent =
+            detalle(e, precios, valor('tipo')) + (e.incluye ? ` ${e.incluye.replace(/\.?$/, '.')}` : '');
+    };
+    cargarPrecios().then(p => { precios = p; pintarEstimado(); });
+    form.addEventListener('input', e => {
+        if (['largo', 'tipo', 'sin_medidas'].includes((e.target as HTMLInputElement).name)) pintarEstimado();
     });
 
     // ── validación por paso ───────────────────────────────────────────────
-    const valor = (n: string) => (new FormData(form).get(n) ?? '').toString().trim();
 
     const validar = (n: number): boolean => {
         if (n === 1) {
@@ -297,6 +324,13 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         enviando = false;
 
         const faltaFoto = !!foto && !r.fotoSubida;
+        const estimado = estimadoActual();
+        const finEstimado = $('[data-fin-estimado]');
+        finEstimado.hidden = !estimado;
+        if (estimado) {
+            finEstimado.textContent = `Inversión estimada: ${cifra(estimado)}` +
+                (estimado.largo === null && estimado.unidad === 'ml' ? ' por metro lineal' : '');
+        }
         const fin = $('[data-fin]');
         form.querySelectorAll<HTMLElement>('[data-paso], .solicitud__pie, .solicitud__paso, .solicitud__avance')
             .forEach(el => { el.hidden = true; el.style.display = 'none'; });
@@ -312,7 +346,7 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         folio.textContent = `Solicitud ${folioDe(solicitud.id)}`;
         folio.hidden = !r.guardada;
         const wa = $<HTMLAnchorElement>('[data-fin-whatsapp]');
-        wa.href = enlaceWhatsApp(resumen(solicitud, faltaFoto || (!r.guardada && !!foto)));
+        wa.href = enlaceWhatsApp(resumen(solicitud, faltaFoto || (!r.guardada && !!foto), estimado));
         wa.firstChild!.textContent = r.guardada && !faltaFoto ? 'Continuar por WhatsApp ' : 'Enviar por WhatsApp ';
         fin.hidden = false;
         fin.focus({ preventScroll: true });

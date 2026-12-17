@@ -36,6 +36,8 @@ export function paraWhatsApp(telefono: string): string {
     return d;
 }
 
+const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-MX');
+
 const fecha = (iso: string) => new Date(iso).toLocaleString('es-MX', {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
@@ -192,6 +194,15 @@ const Solicitudes: React.FC = () => {
                                     <dd className="dark:text-gray-200 break-words">{s.telefono}{s.correo ? ` · ${s.correo}` : ''}</dd>
                                 </div>
                             </dl>
+
+                            {s.estimadoDesde !== null && (
+                                <p className="mt-4 text-sm dark:text-gray-200" data-estimado-visto>
+                                    <span className="text-[10px] uppercase tracking-widest text-gray-400 block">Estimado que vio en el sitio</span>
+                                    {s.estimadoHasta
+                                        ? `Entre ${pesos(s.estimadoDesde)} y ${pesos(s.estimadoHasta)} MXN + IVA`
+                                        : `Desde ${pesos(s.estimadoDesde)} MXN + IVA`}
+                                </p>
+                            )}
 
                             {s.descripcion && (
                                 <p className="mt-4 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap border-l-2 border-gray-200 dark:border-gray-600 pl-4">

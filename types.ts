@@ -449,4 +449,18 @@ export interface SolicitudWeb {
   ciudad: string;
   estado: EstadoSolicitud;
   notasInternas: string;
+  /** lo que el sitio le enseñó al cliente; lo calcula la base al guardar */
+  estimadoDesde: number | null;
+  estimadoHasta: number | null;
+}
+
+/** Precio que el sitio público anuncia para un tipo de espacio (tabla estimador_web). */
+export interface PrecioEstimador {
+  tipo: SolicitudWeb['tipo'];
+  unidad: 'ml' | 'pieza';
+  precioDesde: number;
+  precioHasta: number | null;
+  incluye: string;
+  activo: boolean;
+  actualizado?: string;
 }
