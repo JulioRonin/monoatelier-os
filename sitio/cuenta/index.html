@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es-MX">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi cuenta — Mono Atelier</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#F2EFE8" />
+  <link rel="stylesheet" href="../estilos.css" />
+</head>
+
+<body>
+  <header class="nav es-fija">
+    <a class="marca" href="../" aria-label="Mono Atelier, inicio">
+      <svg class="marca__figura" viewBox="0 0 92 40" aria-hidden="true">
+        <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
+        <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
+        <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+      </svg>
+      <span class="marca__nombre">Mono Atelier</span>
+    </a>
+    <a class="enlace" href="../">← <span class="nav__largo">Volver al </span>sitio</a>
+  </header>
+
+  <main class="cuenta" id="contenido">
+
+    <!-- Se enseña mientras se averigua si hay sesión -->
+    <section class="cuenta__espera" data-vista="espera" aria-busy="true">
+      <p class="mono">Abriendo tu cuenta…</p>
+    </section>
+
+    <!-- ───────────────────── Entrar / crear cuenta ───────────────────── -->
+    <section class="cuenta__acceso" data-vista="acceso" hidden>
+      <div class="cuenta__texto">
+        <p class="etiqueta"><span class="num">MA</span> Miembros</p>
+        <h1>Tu proyecto,<br />siempre a la vista.</h1>
+        <p>Con tu cuenta sigues tus solicitudes y el avance de tu proyecto, y tienes tu cotización y tu diseño en 3D
+          en un solo lugar.</p>
+        <ul class="datos">
+          <li><span class="mono">A</span>Tus solicitudes y en qué van</li>
+          <li><span class="mono">B</span>El avance de tu proyecto, fase por fase</li>
+          <li><span class="mono">C</span>Tu cotización y tu diseño en 3D y realidad aumentada</li>
+        </ul>
+      </div>
+
+      <div class="tarjeta">
+        <div class="pestanas" role="tablist" aria-label="Entrar o crear cuenta">
+          <button type="button" role="tab" aria-selected="true" aria-controls="panel-entrar" id="tab-entrar"
+            data-pestana="entrar">Entrar</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="panel-crear" id="tab-crear"
+            data-pestana="crear">Crear cuenta</button>
+        </div>
+
+        <form id="panel-entrar" role="tabpanel" aria-labelledby="tab-entrar" data-form="entrar" novalidate>
+          <label class="campo"><span>Correo</span>
+            <input type="email" name="correo" autocomplete="email" required /></label>
+          <label class="campo"><span>Contraseña</span>
+            <input type="password" name="clave" autocomplete="current-password" required /></label>
+          <p class="error" data-error="entrar" role="alert" hidden></p>
+          <div class="tarjeta__pie">
+            <button class="enlace" type="button" data-olvide>Olvidé mi contraseña</button>
+            <button class="boton" type="submit">Entrar <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <form id="panel-crear" role="tabpanel" aria-labelledby="tab-crear" data-form="crear" hidden novalidate>
+          <div class="campos campos--dos">
+            <label class="campo"><span>Nombre</span>
+              <input type="text" name="nombre" autocomplete="name" maxlength="120" required /></label>
+            <label class="campo"><span>WhatsApp</span>
+              <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="24"
+                placeholder="656 000 0000" /></label>
+          </div>
+          <label class="campo"><span>Correo</span>
+            <input type="email" name="correo" autocomplete="email" maxlength="160" required /></label>
+          <label class="campo"><span>Contraseña (8 caracteres o más)</span>
+            <input type="password" name="clave" autocomplete="new-password" minlength="8" required /></label>
+          <label class="casilla"><input type="checkbox" name="acepto" required /><span>Leí y acepto los <a
+                href="../terminos/" target="_blank" rel="noopener">términos y condiciones</a> y el <a
+                href="../privacidad/" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+          <p class="error" data-error="crear" role="alert" hidden></p>
+          <div class="tarjeta__pie">
+            <span></span>
+            <button class="boton" type="submit">Crear mi cuenta <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Avisos de paso ───────────────────────── -->
+    <section class="cuenta__aviso" data-vista="correo" hidden tabindex="-1">
+      <svg viewBox="0 0 92 40" aria-hidden="true">
+        <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
+        <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
+        <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+      </svg>
+      <h1 data-correo-titulo>Revisa tu correo.</h1>
+      <p data-correo-texto></p>
+      <button class="enlace" type="button" data-volver>← Volver a entrar</button>
+    </section>
+
+    <section class="cuenta__aviso" data-vista="equipo" hidden tabindex="-1">
+      <h1>Esta cuenta es del equipo.</h1>
+      <p>Entraste con una cuenta de Mono Atelier OS, no con una cuenta de cliente. La plataforma del equipo está en
+        otra dirección.</p>
+      <div class="tarjeta__pie">
+        <button class="enlace" type="button" data-salir>Cerrar sesión</button>
+        <a class="boton" href="/">Ir a la plataforma <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="cuenta__aviso" data-vista="apagado" hidden tabindex="-1">
+      <h1>El acceso de clientes aún no está activo.</h1>
+      <p data-apagado-texto>Estamos terminando de prepararlo. Mientras tanto, escríbenos por WhatsApp y te contamos
+        cómo va tu proyecto.</p>
+      <div class="tarjeta__pie">
+        <button class="enlace" type="button" data-salir>Cerrar sesión</button>
+        <a class="boton" href="https://wa.me/526565736505" target="_blank" rel="noopener">WhatsApp <span
+            aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- contraseña nueva (enlace del correo) -->
+    <section class="cuenta__acceso" data-vista="clave" hidden>
+      <div class="cuenta__texto">
+        <p class="etiqueta"><span class="num">MA</span> Miembros</p>
+        <h1>Elige una<br />contraseña nueva.</h1>
+      </div>
+      <form class="tarjeta" data-form="clave" novalidate>
+        <label class="campo"><span>Contraseña nueva (8 caracteres o más)</span>
+          <input type="password" name="clave" autocomplete="new-password" minlength="8" required /></label>
+        <label class="campo"><span>Repítela</span>
+          <input type="password" name="clave2" autocomplete="new-password" minlength="8" required /></label>
+        <p class="error" data-error="clave" role="alert" hidden></p>
+        <div class="tarjeta__pie"><span></span>
+          <button class="boton" type="submit">Guardar contraseña <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- cuenta de Auth sin perfil de cliente todavía -->
+    <section class="cuenta__acceso" data-vista="completar" hidden>
+      <div class="cuenta__texto">
+        <p class="etiqueta"><span class="num">MA</span> Miembros</p>
+        <h1>Sólo falta<br />tu nombre.</h1>
+        <p>Tu correo ya está confirmado. Dinos cómo te llamas y a qué número te escribimos.</p>
+      </div>
+      <form class="tarjeta" data-form="completar" novalidate>
+        <label class="campo"><span>Nombre</span>
+          <input type="text" name="nombre" autocomplete="name" maxlength="120" required /></label>
+        <label class="campo"><span>WhatsApp</span>
+          <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="24" /></label>
+        <label class="casilla"><input type="checkbox" name="acepto" required /><span>Leí y acepto los <a
+              href="../terminos/" target="_blank" rel="noopener">términos y condiciones</a> y el <a
+              href="../privacidad/" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+        <p class="error" data-error="completar" role="alert" hidden></p>
+        <div class="tarjeta__pie">
+          <button class="enlace" type="button" data-salir>Cerrar sesión</button>
+          <button class="boton" type="submit">Continuar <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ───────────────────────────── Panel ────────────────────────────── -->
+    <section class="panel" data-vista="panel" hidden>
+      <header class="panel__cabeza">
+        <div>
+          <p class="etiqueta"><span class="num">MA</span> Mi cuenta</p>
+          <h1 data-saludo>Hola.</h1>
+          <p class="mono" data-correo></p>
+        </div>
+        <div class="panel__acciones">
+          <a class="boton boton--chico" href="../#cotizar">Cotizar un proyecto <span aria-hidden="true">→</span></a>
+          <button class="enlace" type="button" data-salir>Cerrar sesión</button>
+        </div>
+      </header>
+
+      <p class="error" data-error="panel" role="alert" hidden></p>
+
+      <section class="panel__bloque" aria-labelledby="t-proyectos">
+        <h2 id="t-proyectos">Tus proyectos</h2>
+        <div data-proyectos></div>
+      </section>
+
+      <section class="panel__bloque" aria-labelledby="t-solicitudes">
+        <h2 id="t-solicitudes">Tus solicitudes</h2>
+        <div data-solicitudes></div>
+      </section>
+
+      <section class="panel__bloque panel__bloque--dos" aria-labelledby="t-datos">
+        <div>
+          <h2 id="t-datos">Tus datos</h2>
+          <p class="panel__nota">Usamos este número para escribirte por WhatsApp sobre tus solicitudes y tu proyecto.</p>
+        </div>
+        <form class="tarjeta" data-form="datos" novalidate>
+          <label class="campo"><span>Nombre</span>
+            <input type="text" name="nombre" autocomplete="name" maxlength="120" required /></label>
+          <label class="campo"><span>WhatsApp</span>
+            <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="24" /></label>
+          <p class="error" data-error="datos" role="alert" hidden></p>
+          <div class="tarjeta__pie">
+            <span class="mono" data-datos-ok hidden>Guardado</span>
+            <button class="boton boton--linea" type="submit">Guardar <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="./cuenta.ts"></script>
+</body>
+
+</html>

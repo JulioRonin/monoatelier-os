@@ -7,12 +7,15 @@ entregables y sube todo de vuelta a la plataforma.
     python -m forge_agent.worker              # escucha trabajos en bucle
     python -m forge_agent.worker --una-vez    # procesa uno y sale
     python -m forge_agent.worker --prompt "cocina de 3m con tarja y torre de horno"
+    python -m forge_agent.worker --leer foto.jpg [otra.png] [--indicaciones "..."]
 
 Variables de entorno:
     FORGE_PROVEEDOR     anthropic (default) | nvidia | openai_compat
     ANTHROPIC_API_KEY   con FORGE_PROVEEDOR=anthropic — console.anthropic.com
     NVIDIA_API_KEY      con FORGE_PROVEEDOR=nvidia — build.nvidia.com
-    FORGE_MODEL         id del modelo (obligatorio fuera de Anthropic)
+    FORGE_MODEL         id del modelo constructor (obligatorio fuera de Anthropic)
+    FORGE_MODELO_LECTURA  quién lee las fotos (default claude-opus-5-5). Usa
+                        ANTHROPIC_API_KEY aunque el constructor sea NVIDIA.
     FORGE_BASE_URL      endpoint OpenAI-compatible (NIM local, vLLM, Ollama)
     SUPABASE_URL        obligatoria para el modo escucha
     SUPABASE_KEY        service_role (recomendado) o anon key
@@ -37,12 +40,9 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from mono_forge.costing import Tarifas
-from mono_forge.docs import generar_todo, verificar
-from mono_forge.models import Project
-
-from . import proveedores
-from .agente import disenar
+from . import (comando_instalar, faltantes, llave_anthropic, llave_enmascarada,
+               problemas_de_llave)
+from .lectura import ficha_a_prompt, leer_foto, resumen_de_ficha
 
 INTERVALO = float(os.environ.get("FORGE_POLL_SECONDS", "5"))
 PROJECTS_DIR = os.environ.get("FORGE_PROJECTS_DIR", "projects")
@@ -143,7 +143,9 @@ def construir_en_blender(ruta_json: str) -> list[str]:
             if os.path.exists(os.path.join(deliv, f))]
 
 
-def _tarifas() -> Tarifas:
+def _tarifas():
+    from mono_forge.costing import Tarifas
+
     def num(k: str, d: float) -> float:
         try:
             return float(os.environ.get(k, d))
@@ -161,6 +163,13 @@ def procesar(prompt: str, base: dict | None = None,
              subir: bool = True, nombre_dir: str | None = None,
              imagenes: list[str] | None = None) -> dict:
     """Diseña → 3D → entregables → publica. Devuelve el resultado del trabajo."""
+    # los documentos necesitan reportlab y openpyxl; se importan aquí para
+    # que la lectura de fotos funcione aunque falten
+    from mono_forge.docs import generar_todo, verificar
+    from mono_forge.models import Project
+
+    from .agente import disenar
+
     print(f"\n▸ Diseñando: {prompt[:90]}")
     if imagenes:
         print(f"  · {len(imagenes)} imagen(es) de referencia")
@@ -236,26 +245,156 @@ def procesar(prompt: str, base: dict | None = None,
 def atender(job: dict) -> None:
     print(f"\n═ Trabajo {job['id']}")
     try:
-        res = procesar(job["prompt"], job.get("base_project_json"),
-                       imagenes=job.get("imagenes") or [])
-        log = res["resumen"]
-        for aviso in res["bitacora"]:
-            if aviso.startswith("AVISO"):
-                log += f"\n\n{aviso}"
-        if res["verificacion"]["problemas"]:
-            log += "\n\nAvisos de verificación:\n" + \
-                "\n".join(f"— {p}" for p in res["verificacion"]["problemas"])
-        cerrar_trabajo(job["id"], status="done", result_model_id=res["model_id"],
-                       log=log, error=None)
-        print("  ✓ trabajo completado")
+        if (job.get("tipo") or "diseno") == "lectura":
+            _atender_lectura(job)
+        else:
+            _atender_diseno(job)
     except Exception as e:
         traceback.print_exc()
         cerrar_trabajo(job["id"], status="error", error=str(e)[:2000])
         print(f"  ✗ trabajo fallido: {e}")
 
 
+def _atender_lectura(job: dict) -> None:
+    """Foto → ficha. No construye nada: la ficha espera la revisión de Julio."""
+    imagenes = job.get("imagenes") or []
+    print(f"▸ Leyendo {len(imagenes)} foto(s)")
+    r = leer_foto(imagenes, job.get("prompt") or "")
+    ficha = r["ficha"]
+    print(f"  · {ficha.get('nombre_proyecto')} — "
+          f"{'construible' if ficha['construible'] else 'sin generador'}")
+    cerrar_trabajo(job["id"], status="done", ficha=ficha,
+                   log=resumen_de_ficha(ficha), error=None)
+    print("  ✓ ficha lista para revisar")
+
+
+def _atender_diseno(job: dict) -> None:
+    ficha = job.get("ficha")
+    prompt, imagenes = job["prompt"], job.get("imagenes") or []
+    if ficha:
+        if not ficha.get("construible"):
+            raise RuntimeError(
+                "El motor todavía no tiene generador para esto ("
+                + ", ".join(ficha.get("omitidos") or []) + "). "
+                "La ficha quedó guardada para cuando exista.")
+        # lo que Julio aprobó es lo que se construye: la ficha es la fuente,
+        # no la foto. Además el constructor puede no ver imágenes.
+        prompt, imagenes = ficha_a_prompt(ficha), []
+
+    res = procesar(prompt, job.get("base_project_json"), imagenes=imagenes)
+    log = res["resumen"]
+    for aviso in res["bitacora"]:
+        if aviso.startswith("AVISO"):
+            log += f"\n\n{aviso}"
+    if res["verificacion"]["problemas"]:
+        log += "\n\nAvisos de verificación:\n" + \
+            "\n".join(f"— {p}" for p in res["verificacion"]["problemas"])
+    cerrar_trabajo(job["id"], status="done", result_model_id=res["model_id"],
+                   log=log, error=None)
+    print("  ✓ trabajo completado")
+
+
+_EXT_IMAGEN = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic")
+
+
+def _sugerir_fotos(ruta: str) -> None:
+    """Lo que sí hay en esa carpeta. Windows esconde las extensiones: la foto
+    que se ve como "vestidor" puede llamarse vestidor.jpg o vestidor.webp.jpg."""
+    carpeta = os.path.dirname(ruta) or "."
+    if not os.path.isdir(carpeta):
+        print(f"  Tampoco existe la carpeta {carpeta}.")
+    else:
+        buscado = os.path.splitext(os.path.basename(ruta))[0].lower()
+        fotos = [os.path.join(carpeta, n) for n in os.listdir(carpeta)
+                 if n.lower().endswith(_EXT_IMAGEN)]
+        fotos.sort(key=lambda x: (buscado not in os.path.basename(x).lower(),
+                                  -os.path.getmtime(x)))
+        if fotos:
+            print(f"  Imágenes en {carpeta} (las más recientes primero):")
+            for x in fotos[:8]:
+                print(f'    "{x}"')
+        else:
+            print(f"  No hay imágenes en {carpeta}.")
+    print("  Truco: escribe  python -m forge_agent.worker --leer  y ARRASTRA la foto")
+    print("  a esta ventana; Windows pega la ruta exacta, con comillas.")
+
+
+def _explicar_llave_rechazada() -> None:
+    print("ERROR: Anthropic rechazó la llave.")
+    print(f"  La que ve ESTA terminal: {llave_enmascarada()}")
+    for p in problemas_de_llave():
+        print(f"  · {p}")
+    print("  Compárala con console.anthropic.com → API keys. Si no es la nueva:")
+    print("  · Para cambiarla:  python -m forge_agent.llave  (la verifica y la guarda)")
+    print("  · Vercel NO cuenta: sus variables son para la página web, no para tu PC.")
+
+
+def _leer_desde_terminal(argv: list[str]) -> int:
+    """--leer foto.jpg [...] [--indicaciones "..."]: imprime la ficha y las
+    instrucciones que recibiría el constructor. No sube ni construye nada."""
+    i = argv.index("--leer") + 1
+    fotos = []
+    while i < len(argv) and not argv[i].startswith("--"):
+        fotos.append(argv[i])
+        i += 1
+    indicaciones = ""
+    if "--indicaciones" in argv:
+        indicaciones = argv[argv.index("--indicaciones") + 1]
+
+    if not fotos:
+        print("ERROR: falta la foto. Uso: python -m forge_agent.worker --leer <foto>")
+        return 1
+    for f in fotos:
+        if not f.startswith(("http://", "https://")) and not os.path.isfile(f):
+            print(f"ERROR: no encuentro la foto {f}")
+            _sugerir_fotos(f)
+            return 1
+
+    import anthropic
+    try:
+        r = leer_foto(fotos, indicaciones)
+    except anthropic.AuthenticationError:
+        _explicar_llave_rechazada()
+        return 1
+    except anthropic.NotFoundError as e:
+        print(f"ERROR: el modelo no existe para tu cuenta: {e.message}")
+        return 1
+    except anthropic.APIStatusError as e:
+        print(f"ERROR {e.status_code} de Anthropic: {e.message}")
+        return 1
+    except anthropic.APIConnectionError:
+        print("ERROR: no se pudo conectar con Anthropic. Revisa tu internet.")
+        return 1
+    print(json.dumps(r["ficha"], ensure_ascii=False, indent=2))
+    print("\n" + "─" * 62 + "\n" + resumen_de_ficha(r["ficha"]))
+    print("\nLo que recibiría el constructor:\n" + ficha_a_prompt(r["ficha"]))
+    print(f"\n({r['modelo']} · {r['uso']['output_tokens']} tokens de salida)")
+    return 0
+
+
+def _revisar_paquetes(modulos: list[str]) -> bool:
+    falta = faltantes(modulos)
+    if falta:
+        print(f"ERROR: a este Python le falta {', '.join(falta)}.")
+        print(f"  Python en uso: {sys.executable}")
+        print(f"  Instálalo en ESTE Python con:\n    {comando_instalar()}")
+    return not falta
+
+
 def main(argv: list[str]) -> int:
+    if not _revisar_paquetes(["anthropic"]):
+        return 1
+    if "--leer" in argv:
+        if not llave_anthropic():
+            print("ERROR: la lectura de fotos usa Claude y no encuentro ANTHROPIC_API_KEY.")
+            print("  Guárdala con:  python -m forge_agent.llave")
+            return 1
+        return _leer_desde_terminal(argv)
+
     # falla aquí, con un mensaje claro, y no a media hora de trabajo
+    if not _revisar_paquetes(["openpyxl", "reportlab"]):
+        return 1
+    from . import proveedores
     try:
         cfg = proveedores.configurar()
     except RuntimeError as e:
@@ -265,7 +404,12 @@ def main(argv: list[str]) -> int:
         print("ERROR: define ANTHROPIC_API_KEY (console.anthropic.com), o usa "
               "FORGE_PROVEEDOR=nvidia con NVIDIA_API_KEY.")
         return 1
-    print(f"Modelo: {cfg['proveedor']}/{cfg['modelo']}")
+    print(f"Constructor: {cfg['proveedor']}/{cfg['modelo']}")
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        print("Lectura de fotos: "
+              + (os.environ.get("FORGE_MODELO_LECTURA") or "claude-opus-5-5"))
+    else:
+        print("AVISO: sin ANTHROPIC_API_KEY — las lecturas de foto van a fallar.")
 
     if "--prompt" in argv:
         prompt = argv[argv.index("--prompt") + 1]

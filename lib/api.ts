@@ -1,6 +1,7 @@
 
 import { supabase } from './supabaseClient';
-import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago } from '../types';
+import { createClient } from '@supabase/supabase-js';
+import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador, CuentaCliente } from '../types';
 import type { CfdiExterno } from './cfdi';
 
 // --- MAPPING HELPERS ---
@@ -134,12 +135,66 @@ const mapForgeJob = (data: any): ForgeJob => ({
     baseModelId: data.base_model_id,
     imagenes: data.imagenes || [],
     status: data.status,
+    tipo: data.tipo || 'diseno',
+    ficha: data.ficha || null,
     resultModelId: data.result_model_id,
     log: data.log,
     error: data.error,
     createdAt: data.created_at,
     updatedAt: data.updated_at
 });
+
+const mapUser = (u: any): User => ({
+    id: u.id,
+    email: u.email,
+    fullName: u.full_name,
+    role: u.role,
+    avatarUrl: u.avatar_url,
+    authId: u.auth_id ?? null,
+});
+
+/** Los mensajes de Supabase Auth, en lo que Julio necesita saber. */
+const errorDeAuth = (e: { message?: string; status?: number }): string => {
+    const m = e?.message || '';
+    if (/invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+    if (/email not confirmed/i.test(m)) return 'Tu correo aún no está confirmado: revisa tu bandeja.';
+    if (/signups not allowed|signup is disabled/i.test(m)) {
+        return 'El registro está desactivado en Supabase: crea la cuenta en Authentication → Add user.';
+    }
+    if (/already registered|already been registered/i.test(m)) return 'Ese correo ya tiene cuenta.';
+    if (/password should be|weak password/i.test(m)) return 'La contraseña es muy corta o débil (mínimo 6 caracteres).';
+    if (/rate limit|too many/i.test(m)) return 'Demasiados intentos. Espera un minuto.';
+    return m || 'Error de autenticación.';
+};
+
+/**
+ * Crea la cuenta de Auth de OTRA persona sin cerrar la sesión del admin.
+ *
+ * `signUp` en el cliente normal cambiaría la sesión a la cuenta nueva; con un
+ * cliente aparte que no guarda sesión, el admin sigue dentro. Con "Confirm
+ * email" activo (lo normal en Supabase) le llega un correo para confirmar.
+ */
+async function crearCuentaAuth(email: string, password: string): Promise<string> {
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    const anon = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    const aparte = createClient(url, anon, {
+        auth: { persistSession: false, autoRefreshToken: false,
+                detectSessionInUrl: false, storageKey: 'mono-alta-usuario' },
+    });
+    const { data, error } = await aparte.auth.signUp({
+        email, password,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname },
+    });
+    if (error) {
+        if (/already registered|already been registered/i.test(error.message)) {
+            return 'Ese correo ya tenía cuenta: se liga a su perfil cuando inicie sesión.';
+        }
+        throw new Error('Perfil creado, pero no la cuenta: ' + errorDeAuth(error));
+    }
+    return data.session
+        ? 'Usuario creado: ya puede entrar.'
+        : 'Usuario creado: le llegó un correo para confirmar su cuenta antes de entrar.';
+}
 
 // --- API METHODS ---
 
@@ -644,9 +699,12 @@ export const api = {
         if (error) throw error;
     },
 
-    // AUTH
+    // AUTH — Supabase Auth. La tabla `users` es el PERFIL (nombre, rol) y se
+    // liga a la cuenta de Auth por `auth_id`. Las contraseñas viven sólo en
+    // Supabase Auth: antes estaban en texto plano en `users`, legibles con la
+    // llave pública del sitio.
     auth: {
-        async login(email: string, password: string) {
+        async login(email: string, password: string): Promise<User> {
             if (!supabase) {
                 console.warn("Supabase not configured. Using mock login.");
                 return {
@@ -657,87 +715,112 @@ export const api = {
                     avatarUrl: 'https://i.pravatar.cc/150?u=' + encodeURIComponent(email)
                 } as User;
             }
-
-            // For prototype: Simple query. In prod use supabase.auth.
-            const { data, error } = await supabase
-                .from('users')
-                .select('*')
-                .eq('email', email)
-                .single();
-
-            if (error) throw new Error("User not found");
-            if (data.password !== password) throw new Error("Invalid password");
-
-            return {
-                id: data.id,
-                email: data.email,
-                fullName: data.full_name,
-                role: data.role,
-                avatarUrl: data.avatar_url,
-                createdAt: data.created_at
-            } as User;
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) throw new Error(errorDeAuth(error));
+            const perfil = await api.auth.perfilActual();
+            if (!perfil) throw new Error('No se pudo abrir la sesión.');
+            return perfil;
         },
 
-        async getUsers() {
+        /** El perfil de la sesión guardada, o null si no hay sesión. Liga la
+         *  cuenta de Auth con su perfil la primera vez (por correo confirmado). */
+        async perfilActual(): Promise<User | null> {
+            if (!supabase) return null;
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) return null;
+            const { data, error } = await supabase.rpc('vincular_perfil');
+            if (error) {
+                if (/vincular_perfil|function|schema cache/i.test(error.message)) {
+                    throw new Error('Falta la migración 20260929_auth_perfiles.sql en Supabase.');
+                }
+                throw error;
+            }
+            if (!data || !data.id) {
+                await supabase.auth.signOut();
+                throw new Error('Tu cuenta existe pero no tiene perfil en Mono Atelier OS '
+                    + '(o tu correo no está confirmado). Pide a un administrador que te dé de alta. '
+                    + 'Si eres cliente, tu cuenta se abre en ' + window.location.origin + '/sitio/cuenta/');
+            }
+            return mapUser(data);
+        },
+
+        async logout() {
+            if (supabase) await supabase.auth.signOut();
+        },
+
+        /** Manda el correo para crear una contraseña nueva. Sirve para "olvidé
+         *  mi contraseña" y para que un admin se la reinicie a alguien. */
+        async enviarRestablecimiento(email: string) {
+            if (!supabase) throw new Error("Supabase not configured");
+            const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin + window.location.pathname,
+            });
+            if (error) throw new Error(errorDeAuth(error));
+        },
+
+        async cambiarContrasena(nueva: string) {
+            if (!supabase) throw new Error("Supabase not configured");
+            const { error } = await supabase.auth.updateUser({ password: nueva });
+            if (error) throw new Error(errorDeAuth(error));
+        },
+
+        /** Avisa cuando se entra desde el correo de restablecer contraseña, o
+         *  cuando la sesión se cierra (en otra pestaña o porque caducó). */
+        alCambiar(cb: (evento: 'recuperar' | 'salio') => void) {
+            if (!supabase) return () => {};
+            const { data } = supabase.auth.onAuthStateChange(evento => {
+                if (evento === 'PASSWORD_RECOVERY') cb('recuperar');
+                if (evento === 'SIGNED_OUT') cb('salio');
+            });
+            return () => data.subscription.unsubscribe();
+        },
+
+        async getUsers(): Promise<User[]> {
             if (!supabase) return [];
             const { data, error } = await supabase
                 .from('users')
-                .select('*')
+                .select('id, email, full_name, role, avatar_url, created_at, auth_id')
                 .order('full_name');
-
             if (error) throw error;
-            return (data || []).map((u: any) => ({
-                id: u.id,
-                email: u.email,
-                fullName: u.full_name,
-                role: u.role,
-                avatarUrl: u.avatar_url,
-                createdAt: u.created_at
-            }));
+            return (data || []).map(mapUser);
         },
 
-        async createUser(user: any) {
+        /** Da de alta el perfil y, si viene contraseña, la cuenta de Auth.
+         *  Devuelve un aviso para mostrar (p. ej. que llegará un correo). */
+        async createUser(user: { email: string; fullName: string; role: string;
+                                 avatarUrl?: string; password?: string }): Promise<string> {
             if (!supabase) throw new Error("Supabase not configured");
-            const { data, error } = await supabase
+            const { error } = await supabase
                 .from('users')
                 .insert([{
-                    email: user.email,
-                    password: user.password,
+                    email: user.email.trim().toLowerCase(),
                     full_name: user.fullName,
-                    role: user.role, // 'Super User' | 'Level 2'
+                    role: user.role,
                     avatar_url: user.avatarUrl
-                }])
-                .select()
-                .single();
-
+                }]);
             if (error) throw error;
-            return data;
+            if (!user.password) {
+                return 'Perfil creado. Crea su cuenta en Supabase → Authentication → Add user '
+                    + 'con el mismo correo, o vuelve a guardarlo con una contraseña.';
+            }
+            return await crearCuentaAuth(user.email.trim().toLowerCase(), user.password);
         },
 
-        async updateUser(id: string, updates: any) {
+        async updateUser(id: string, updates: Partial<User>) {
             if (!supabase) throw new Error("Supabase not configured");
             const dbUpdates: any = {};
-            if (updates.email) dbUpdates.email = updates.email;
-            if (updates.password) dbUpdates.password = updates.password;
             if (updates.fullName) dbUpdates.full_name = updates.fullName;
             if (updates.role) dbUpdates.role = updates.role;
             if (updates.avatarUrl !== undefined) dbUpdates.avatar_url = updates.avatarUrl;
-
-            const { error } = await supabase
-                .from('users')
-                .update(dbUpdates)
-                .eq('id', id);
-
+            // el correo NO se cambia aquí: es con el que se liga la cuenta de Auth
+            const { error } = await supabase.from('users').update(dbUpdates).eq('id', id);
             if (error) throw error;
         },
 
+        /** Quita el perfil: la cuenta de Auth queda, pero sin perfil no ve nada. */
         async deleteUser(id: string) {
             if (!supabase) throw new Error("Supabase not configured");
-            const { error } = await supabase
-                .from('users')
-                .delete()
-                .eq('id', id);
-
+            const { error } = await supabase.from('users').delete().eq('id', id);
             if (error) throw error;
         }
     },
@@ -896,6 +979,17 @@ export const api = {
         return mapForgeModel(data);
     },
 
+    /** Lo mínimo para el visor AR público (el QR), sin sesión: nombre y
+     *  modelos 3D de UN diseño. No expone la cotización ni deja listar. */
+    async getModeloAR(id: string) {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.rpc('modelo_ar', { p_id: id });
+        if (error) throw error;
+        if (!data) throw new Error('Diseño no encontrado.');
+        return { id, name: data.name as string, glbUrl: data.glb_url as string | null,
+                 usdzUrl: data.usdz_url as string | null };
+    },
+
     async createForgeModel(model: { name: string; description?: string; projectId?: string | null; projectJson: any }) {
         if (!supabase) throw new Error("Supabase not configured");
         const { data, error } = await supabase
@@ -952,7 +1046,8 @@ export const api = {
     },
 
     async createForgeJob(prompt: string, base?: { modelId: string; projectJson: any },
-                         imagenes: string[] = []) {
+                         imagenes: string[] = [],
+                         extra?: { tipo: 'lectura' | 'diseno'; ficha?: FichaLectura }) {
         if (!supabase) throw new Error("Supabase not configured");
         const fila: Record<string, any> = {
             prompt,
@@ -961,6 +1056,18 @@ export const api = {
             status: 'pending'
         };
         if (imagenes.length) fila.imagenes = imagenes;
+
+        // Una lectura o una construcción desde ficha NO se puede encolar sin
+        // sus columnas: sin `tipo`, el worker tomaría la lectura por un diseño
+        // normal y construiría a ciegas. Aquí no hay reintento silencioso.
+        if (extra) {
+            fila.tipo = extra.tipo;
+            if (extra.ficha) fila.ficha = extra.ficha;
+            const { data, error } = await supabase
+                .from('forge_jobs').insert([fila]).select().single();
+            if (error) throw error;
+            return mapForgeJob(data);
+        }
 
         let { data, error } = await supabase
             .from('forge_jobs').insert([fila]).select().single();
@@ -1094,10 +1201,10 @@ export const api = {
         let q = supabase.from('rep_pagos').select('*');
         if (facturaUuid) q = q.eq('factura_uuid', facturaUuid);
         const { data, error } = await q.order('parcialidad', { ascending: true });
-        if (error) {
-            console.error('Error al leer el libro de pagos:', error);
-            return [];
-        }
+        // NO se devuelve [] al fallar: una lista vacía se lee como "esta factura
+        // no tiene pagos", y la pantalla ofrecería parcialidad 1 con el saldo
+        // completo sobre una factura que ya lleva REP timbrados.
+        if (error) throw error;
         return (data || []).map(mapRepPago);
     },
 
@@ -1129,5 +1236,118 @@ export const api = {
             saldo_insoluto: p.saldoInsoluto,
         }]);
         if (error) throw error;
+    },
+
+    // --- SOLICITUDES DEL SITIO ---
+
+    /**
+     * Solicitudes de cotización que llegaron del sitio público, la más nueva
+     * primero. Lanza si falla: una lista vacía se leería como "no ha escrito
+     * nadie" justo cuando hay clientes esperando respuesta.
+     */
+    async getSolicitudesWeb(): Promise<SolicitudWeb[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase
+            .from('solicitudes_web').select('*').order('creada', { ascending: false });
+        if (error) throw error;
+        return (data || []).map((d: any): SolicitudWeb => ({
+            id: d.id,
+            creada: d.creada,
+            tipo: d.tipo,
+            largoM: d.largo_m === null ? null : Number(d.largo_m),
+            altoM: d.alto_m === null ? null : Number(d.alto_m),
+            sinMedidas: !!d.sin_medidas,
+            etapa: d.etapa,
+            inversion: d.inversion,
+            descripcion: d.descripcion || '',
+            fotoPath: d.foto_path,
+            nombre: d.nombre,
+            telefono: d.telefono,
+            correo: d.correo || '',
+            ciudad: d.ciudad || '',
+            estado: d.estado,
+            notasInternas: d.notas_internas || '',
+            estimadoDesde: d.estimado_desde == null ? null : Number(d.estimado_desde),
+            estimadoHasta: d.estimado_hasta == null ? null : Number(d.estimado_hasta),
+        }));
+    },
+
+    /** Cuentas de cliente creadas en el sitio, la más nueva primero. */
+    async getCuentasCliente(): Promise<CuentaCliente[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase
+            .from('cuentas_cliente').select('*').order('creada', { ascending: false });
+        if (error) throw error;
+        return (data || []).map((d: any): CuentaCliente => ({
+            id: d.id,
+            correo: d.correo,
+            nombre: d.nombre,
+            telefono: d.telefono || '',
+            clientId: d.client_id == null ? null : String(d.client_id),
+            creada: d.creada,
+        }));
+    },
+
+    /**
+     * Liga una cuenta del sitio con un cliente del directorio (o la desliga con
+     * null). De esa liga depende qué proyectos ve el cliente en su cuenta.
+     */
+    async vincularCuentaCliente(cuentaId: string, clientId: string | null): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('cuentas_cliente')
+            .update({ client_id: clientId }).eq('id', cuentaId).select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('La cuenta no se actualizó: tu sesión no tiene permiso o ya no existe.');
+    },
+
+    /** Precios que el sitio público anuncia, activos o no. Lanza si falla. */
+    async getEstimadorWeb(): Promise<PrecioEstimador[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('estimador_web').select('*');
+        if (error) throw error;
+        return (data || []).map((d: any): PrecioEstimador => ({
+            tipo: d.tipo,
+            unidad: d.unidad,
+            precioDesde: Number(d.precio_desde),
+            precioHasta: d.precio_hasta == null ? null : Number(d.precio_hasta),
+            incluye: d.incluye || '',
+            activo: !!d.activo,
+            actualizado: d.actualizado,
+        }));
+    },
+
+    async guardarEstimadorWeb(p: PrecioEstimador): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('estimador_web').upsert({
+            tipo: p.tipo,
+            unidad: p.unidad,
+            precio_desde: p.precioDesde,
+            precio_hasta: p.precioHasta,
+            incluye: p.incluye.trim() || null,
+            activo: p.activo,
+            actualizado: new Date().toISOString(),
+        }, { onConflict: 'tipo' }).select('tipo');
+        if (error) throw error;
+        if (!data?.length) throw new Error('El precio no se guardó: tu sesión no tiene permiso.');
+    },
+
+    async actualizarSolicitudWeb(id: string, cambios: { estado?: EstadoSolicitud; notasInternas?: string }): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const fila: Record<string, unknown> = {};
+        if (cambios.estado !== undefined) fila.estado = cambios.estado;
+        if (cambios.notasInternas !== undefined) fila.notas_internas = cambios.notasInternas || null;
+        // .select() para saber si de verdad cambió una fila: con RLS, un update
+        // sin permiso no da error, sólo no toca nada
+        const { data, error } = await supabase.from('solicitudes_web').update(fila).eq('id', id).select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('La solicitud no se actualizó: tu sesión no tiene permiso o ya no existe.');
+    },
+
+    /** La foto vive en un bucket privado: se abre con una URL firmada de una hora. */
+    async urlFotoSolicitud(fotoPath: string): Promise<string> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.storage.from('solicitudes').createSignedUrl(fotoPath, 3600);
+        if (error) throw error;
+        return data.signedUrl;
     }
 };

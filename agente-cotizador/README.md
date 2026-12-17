@@ -50,6 +50,63 @@ Y para consultar lo ya cotizado:
 | `ver_cotizacion` | El detalle de una: partidas y totales |
 | `pdf_de_cotizacion` | Vuelve a generar su PDF para reenviarlo, sin modificarla |
 
+Y para la cobranza:
+
+| Herramienta | Qué hace |
+|---|---|
+| `proyectos_activos` | Qué traes en marcha, cuánto te han pagado y cuánto falta |
+| `estado_de_cuenta` | La relación de un cliente: proyectos, abonos, saldo y lo facturado |
+| `registrar_pago` | Guarda un nuevo abono recibido: actualiza automáticamente el saldo |
+
+Estas tres **no llevan costo ni margen**, a propósito: un estado de cuenta es
+justo lo que uno acaba leyendo con el cliente enfrente. Lo que se cobra y lo
+que se debe el cliente ya lo sabe; lo que costó hacerlo, no. Y registrar un
+pago es simplemente anotar que el dinero llegó.
+
+Un proyecto **ya entregado que todavía debe sigue apareciendo**: el saldo no se
+cierra al entregar la cocina. El saldo sale de la tabla `payments`, sumando
+abonos — no de `downpayment`, que es el anticipo pactado y no lo que entró.
+
+Y para pedir diseños a **Forge** (el módulo de diseño de la plataforma, no Autodesk):
+
+| Herramienta | Qué hace |
+|---|---|
+| `disenar_mueble` | Pone el pedido en la cola de Forge. Con fotos las sube y encola una **lectura**; sin fotos, un diseño directo |
+| `estado_diseno` | Cómo va: en cola, trabajando, la **ficha** de una lectura lista, o los documentos y el enlace AR de un diseño terminado |
+| `construir_diseno` | Con las medidas que el usuario **confirmó**, manda a construir lo que leyó la foto |
+
+Sin estas tres, el agente no sabe que Forge existe y lo confunde con el de
+Autodesk (te pregunta por `.rvt` e `.ifc`). Sus descripciones lo dicen de frente.
+
+Es el mismo camino que la pantalla de Forge:
+
+```
+foto en Discord ─ disenar_mueble ─→ cola (forge_jobs) ─→ Forge Agent lee la foto
+                                                              │
+   el usuario confirma medidas ←─ estado_diseno ←─────── ficha
+                │
+   construir_diseno ─→ cola ─→ Forge Agent: cutlist, planos, cotización, 3D
+                                                              │
+                              estado_diseno ←──────── documentos + enlace AR
+```
+
+- **La foto la toma de la ruta que Hermes deja en disco.** Cuando el modelo de
+  Hermes no ve imágenes, Hermes guarda la foto en su caché y pone su ruta en el
+  mensaje; el modelo se la pasa a `disenar_mueble`, que la lee, comprueba que de
+  verdad sea una imagen (JPG, PNG, WEBP o GIF, no HEIC) y la sube al bucket
+  `forge`. También acepta una URL. Un archivo que no sea imagen no se sube nunca.
+- **No se construye con medidas sin confirmar.** Una foto no trae escala y las
+  hechas con IA mienten. `construir_diseno` exige TODAS las medidas de la ficha,
+  en **milímetros**, y rechaza las que parecen centímetros (`220` → "¿2200?").
+  Sólo con `usar_estimadas` (que el usuario pida a propósito) acepta las estimadas.
+- **El diseño lo hace el Forge Agent en tu PC**, no el chat. Si un trabajo lleva
+  más de 2 minutos en cola, el agente avisa que el worker no está corriendo.
+- Un pedido idéntico que ya está en curso no se vuelve a encolar (los modelos
+  chicos reintentan las herramientas).
+- Para el enlace de 3D/AR de un diseño terminado define en el `.env.local`
+  `PLATAFORMA_URL=https://…` (la dirección de la plataforma en Vercel). Los
+  costos internos nunca se comparten por aquí.
+
 Y para preguntar por las ventas:
 
 | Herramienta | Qué hace |
@@ -68,6 +125,60 @@ referencia coincide con más de una, el agente pregunta en vez de adivinar:
 mandarle al cliente el PDF equivocado es peor que pedir que lo aclare.
 
 El PDF **sólo se genera al cerrar**, después de que apruebes los totales.
+
+### La cotización en curso no se pierde
+
+Hay **un borrador abierto a la vez**, y se guarda en disco
+(`cotizaciones/.borrador-abierto.json`) con cada cambio. Antes vivía sólo en la
+memoria y cada herramienta lo buscaba por un `sesion` que llenaba el modelo; si
+Hermes reconectaba el servidor, o el modelo mandaba otro `sesion` al cerrar,
+salía "la sesión se perdió" y el modelo reabría la cotización de cero.
+
+- Sobrevive a que se reinicie el servidor o Hermes.
+- Si el modelo vuelve a llamar `iniciar_cotizacion` con el **mismo** cliente y
+  proyecto, conserva las partidas; con otros distintos, reemplaza y lo dice.
+- Uno de más de 12 horas se descarta: no resucita mañana.
+- Consecuencia: si dos personas cotizan a la vez con el mismo bot, se pisarían.
+
+### Por qué las respuestas vienen en bloque de código
+
+Las tablas salen dentro de ``` y con una nota que le pide al agente copiarlas
+tal cual. Por dos razones:
+
+- Fuera de un bloque, Discord dibuja el texto con tipografía proporcional y
+  las columnas alineadas con espacios quedan chuecas.
+- Pedirle al modelo que **redacte** una tabla de cifras es pedirle que la
+  reescriba, y un modelo chico la reescribe mal: cambia un número, se salta un
+  renglón, o se le va la respuesta entera. Copiar un bloque es la operación
+  más simple que se le puede pedir.
+
+Ningún renglón pasa de 76 caracteres, que es lo que entra sin tener que
+arrastrar la tabla de lado en el teléfono. Las pruebas lo verifican.
+
+### Cómo llega el PDF al chat
+
+El servidor termina su respuesta con una línea así:
+
+```
+MEDIA:C:/Users/ORKA/monoatelier-os/cotizaciones/Cotizacion_EMDICO_Escritorio_1790000000000.pdf
+```
+
+y le pide al modelo que la copie **al final de su mensaje**. Hermes reconoce la
+etiqueta `MEDIA:` y sube el archivo como adjunto (los PDF son "documentos": botón
+de descarga en Discord). Tres detalles que importan:
+
+- **Hace falta la etiqueta.** Antes se pedía la ruta suelta, y esa detección
+  está pensada para rutas de Linux: con `C:\Users\…` llegaba el texto de la
+  ruta y no el archivo. La etiqueta sí reconoce letras de unidad.
+- **Con `/` y no con `\`.** Discord toma la barra invertida como escape y los
+  modelos la duplican o se la comen al copiar. Windows abre las dos.
+- **Nunca en código.** Si el modelo la pone entre `comillas invertidas` o en un
+  bloque de código, Hermes la ignora a propósito y se ve la ruta. Por eso la
+  instrucción lo prohíbe.
+
+Si aun así llega la ruta y no el archivo: en Discord el bot necesita el permiso
+**Adjuntar archivos** en ese canal (en un mensaje directo no hace falta), y el
+archivo tiene que existir en la PC donde corre Hermes.
 
 ### Con qué fecha se mide cada cifra
 
@@ -200,6 +311,18 @@ Están en Supabase → **Project Settings → API**. El agente las lee de ahí, 
 no hay que copiarlas al config de Hermes y arriesgarse a que un día queden
 distintas en cada lado. Ese archivo **no se sube al repositorio**.
 
+**La llave de servicio.** Con las tablas protegidas (migración
+`20260929_rls_miembros.sql`) la llave pública ya no ve nada, y el agente no
+falla: contesta que no hay datos. Agrega también, **sin** el prefijo `VITE_`:
+
+```
+SUPABASE_KEY=<service_role de Project Settings → API Keys>
+```
+
+Sin `VITE_` la plataforma nunca la publica; con `VITE_` quedaría dentro del
+sitio, a la vista de cualquiera. El Forge Agent lee la misma línea.
+`npm run doctor:agente` te dice cuál estás usando.
+
 **3. Instalar y revisar:**
 
 ```cmd
@@ -262,18 +385,28 @@ Hermes lanza el servidor compilado; sin reconstruir sigue usando el anterior.
 
 ## Qué verificar la primera vez
 
-1. Que Hermes liste las catorce herramientas.
+1. Que Hermes liste las veinte herramientas.
 2. Que `ver_catalogo` traiga tus servicios reales (si no, es `SUPABASE_KEY`).
-3. Que al cerrar, el PDF quede en `COTIZADOR_SALIDA` y Hermes lo adjunte en el
-   chat. El servidor devuelve la ruta; **queda por confirmar si Hermes la
-   adjunta solo** o si hay que pedírselo con su propia herramienta de mensajería.
+3. Que al cerrar, el PDF quede en `COTIZADOR_SALIDA` y llegue como adjunto al
+   chat. Pídele *"mándame el PDF de la última cotización"* (`pdf_de_cotizacion`)
+   y confirma que aparece el archivo y no una ruta. Esa comprobación se hace
+   con Hermes de verdad: las pruebas del repo verifican la etiqueta contra su
+   expresión regular, no el envío a Discord.
 
 ## Probarlo sin Hermes
 
 ```bash
 node prueba-flujo.mjs     # levanta un Supabase falso con los CSV y cotiza
 node prueba-ventas.mjs    # comprueba que cada cifra use su fecha, y el PDF
+node prueba-cobranza.mjs  # saldos por proyecto y estado de cuenta por cliente
+node prueba-borrador.mjs  # el borrador sobrevive a un reinicio; la línea MEDIA:
+node prueba-forge.mjs     # foto → lectura → medidas confirmadas → construcción
 ```
+
+`prueba-cobranza.mjs` arma el caso que describió Julio: un cliente con
+proyectos en marcha sin pagar, otros en marcha ya liquidados y uno entregado
+que sigue debiendo. Falla si el entregado desaparece, si el saldo sale de
+`downpayment` en vez de los abonos, o si se filtra un costo.
 
 `prueba-ventas.mjs` arma a propósito el caso que se rompía: una cotización de
 septiembre, cerrada en noviembre, con arranque de obra en enero. Falla si la
@@ -287,6 +420,10 @@ sin tocar la base real. Útil para ver si un cambio rompió algo.
 ## Lo que este servidor NO hace, a propósito
 
 - **No manda correos.** Resend va aparte, cuando haya dominio verificado.
+- **No diseña él mismo.** Forge lo hace en tu PC; el agente sólo pone el pedido
+  en la cola y lee cómo va. Hoy Forge construye cocinas y closets abiertos; lo
+  demás (puertas de un armario, una isla) lo dice en la ficha como "sin
+  generador" o "no se fabrica como en la foto".
 - **No crea clientes.** Cotiza a nombre de quien le digas; dar de alta un
   cliente es un movimiento de la plataforma, no del chat.
 - **No corrige precios mal clasificados.** Si una variante marcada como

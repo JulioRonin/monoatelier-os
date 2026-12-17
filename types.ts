@@ -295,10 +295,13 @@ export interface Quote {
 export interface User {
   id: string;
   email: string;
-  password?: string; // Optional in frontend type
+  /** sólo en el formulario de alta: nunca se lee de la base */
+  password?: string;
   fullName: string;
   role: 'Super User' | 'Level 2';
   avatarUrl?: string;
+  /** cuenta de Supabase Auth ligada; null = aún no ha iniciado sesión */
+  authId?: string | null;
 }
 // --- FORGE (motor paramétrico mono-forge + visor AR) ---
 
@@ -325,11 +328,49 @@ export interface ForgeJob {
   /** URLs de imágenes de referencia adjuntas al prompt */
   imagenes?: string[];
   status: 'pending' | 'running' | 'done' | 'error';
+  /** lectura: foto → ficha para revisar · diseno: prompt o ficha → proyecto */
+  tipo?: 'lectura' | 'diseno';
+  ficha?: FichaLectura | null;
   resultModelId?: string | null;
   log?: string | null;
   error?: string | null;
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** Lo que el modelo leyó de una foto de referencia (forge_agent/lectura.py). */
+export interface FichaLectura {
+  nombre_proyecto: string;
+  cliente: string;
+  tipo: 'cocina' | 'closet' | 'bano' | 'mueble_tv' | 'otro';
+  resumen: string;
+  distribucion: string;
+  muros: {
+    id: string;
+    descripcion: string;
+    elementos: {
+      tipo: string;
+      fraccion_ancho: number;
+      ancho_estimado_mm: number;
+      alto_estimado_mm: number;
+      puertas: number;
+      cajones: number;
+      entrepanos: number;
+      led: boolean;
+      detalle: string;
+    }[];
+  }[];
+  acabados: { zona: string; descripcion: string; sku_sugerido: string }[];
+  apertura: string;
+  led: { lleva: boolean; zonas: string[] };
+  no_fabricable: { elemento: string; por_que: string; propuesta: string }[];
+  /** valor_mm lo captura Julio al revisar; si falta, se usa estimado_mm */
+  medidas: { clave: string; pregunta: string; estimado_mm: number; base: string; valor_mm?: number | null }[];
+  supuestos: string[];
+  /** los calcula el worker, no el modelo */
+  construible: boolean;
+  omitidos: string[];
+  indicaciones?: string;
 }
 
 // --- CFDI: facturas externas y libro de pagos del REP ---
@@ -385,4 +426,52 @@ export interface RepPago {
   parcialidad: number;
   saldoAnterior: number;
   saldoInsoluto: number;
+}
+
+export type EstadoSolicitud = 'nueva' | 'contactada' | 'cotizada' | 'descartada';
+
+/** Solicitud de cotización que llegó del sitio público (tabla solicitudes_web). */
+export interface SolicitudWeb {
+  id: string;
+  creada: string;
+  tipo: 'cocina' | 'closet' | 'bano' | 'mueble' | 'interiorismo';
+  largoM: number | null;
+  altoM: number | null;
+  sinMedidas: boolean;
+  etapa: 'obra_nueva' | 'remodelacion' | 'habitado' | null;
+  inversion: 'hasta_100' | '100_250' | '250_500' | 'mas_500' | null;
+  descripcion: string;
+  /** ruta en el bucket privado 'solicitudes'; se abre con URL firmada */
+  fotoPath: string | null;
+  nombre: string;
+  telefono: string;
+  correo: string;
+  ciudad: string;
+  estado: EstadoSolicitud;
+  notasInternas: string;
+  /** lo que el sitio le enseñó al cliente; lo calcula la base al guardar */
+  estimadoDesde: number | null;
+  estimadoHasta: number | null;
+}
+
+/** Precio que el sitio público anuncia para un tipo de espacio (tabla estimador_web). */
+export interface PrecioEstimador {
+  tipo: SolicitudWeb['tipo'];
+  unidad: 'ml' | 'pieza';
+  precioDesde: number;
+  precioHasta: number | null;
+  incluye: string;
+  activo: boolean;
+  actualizado?: string;
+}
+
+/** Cuenta de cliente creada en el sitio público (tabla cuentas_cliente). */
+export interface CuentaCliente {
+  id: string;
+  correo: string;
+  nombre: string;
+  telefono: string;
+  /** id del cliente del directorio con el que el equipo la ligó; null = sin ligar */
+  clientId: string | null;
+  creada: string;
 }

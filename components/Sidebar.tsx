@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, FolderOpen, PieChart, Layers, Settings, FileText, Users, Shield, ChevronLeft, ChevronRight, Menu, Receipt, Hammer, Tag } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, PieChart, Layers, Settings, FileText, Users, Shield, ChevronLeft, ChevronRight, Menu, Receipt, Hammer, Tag, Inbox } from 'lucide-react';
 import { Page } from '../App';
 
 import { User } from '../types';
@@ -22,6 +22,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, currentUser 
     // Common items
     { icon: FolderOpen, label: 'Projects', page: Page.Projects },
     { icon: Users, label: 'Clients', page: Page.Clients },
+    { icon: Inbox, label: 'Solicitudes', page: Page.Solicitudes },
     { icon: FileText, label: 'Quotes', page: Page.Quotes },
     { icon: Tag, label: 'Precios', page: Page.Precios },
     { icon: Hammer, label: 'Forge', page: Page.Forge },

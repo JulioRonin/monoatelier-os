@@ -17,7 +17,7 @@ from .herramientas import HERRAMIENTAS, finalizar, reiniciar
 
 #: sólo aplica al backend de Anthropic; los demás resuelven su modelo en
 #: proveedores.configurar()
-MODELO = os.environ.get("FORGE_MODEL", "claude-opus-5")
+MODELO = os.environ.get("FORGE_MODEL", "claude-opus-5-5")
 
 SISTEMA = """Eres el diseñador de Mono Atelier. Conviertes lo que pide el cliente en
 un proyecto de muebles usando las herramientas del motor mono-forge.
@@ -75,6 +75,25 @@ JALADERAS
 - Se compran: van a la lista de herrajes, no al cutlist. Un módulo con gola o
   push no lleva jaladera y la herramienta te lo va a decir.
 
+CLOSETS Y VESTIDORES
+- Usa agregar_closet: un módulo por elemento. Tipos: colgado_doble,
+  colgado_sencillo (la zapatera de abajo va con repisas_zapatos), entrepanos,
+  cajonera (vitrina=True si el cajón de arriba es vitrina) y zapatera. El
+  maletero es la parte alta de los colgados: sus entrepaños extra van en
+  `entrepanos`.
+- plafon: la altura al plafón que diga el cliente, la MISMA en todos los
+  módulos. El motor resta 40 para el copete y respeta lo que da una hoja.
+- Anchos hasta 1216 (arriba de 900 el motor pone divisor); la cajonera, 900
+  como máximo. Los tubos sólo se pasan si el cliente pidió alturas distintas
+  del estándar (sencillo 1700; doble 1000 y 2000).
+- Un tramo por muro. El motor quita la cubierta sola en tramos de closet. En
+  L, el segundo muro va con retorno_de y el motor pone el relleno recto de 50
+  en la esquina: el esquinero de una foto NO es un módulo. Ese muro pierde
+  650mm en la esquina (600 de fondo del muro anterior + 50 de relleno).
+- Los cajones llevan jaladera: agregar_jaladeras en los módulos cajonera.
+- Si el motor responde que un maletero o un colgado no cabe, no lo fuerces:
+  quita entrepaños extra o ajusta los tubos, y anótalo con agregar_nota.
+
 FLUJO
 1. Si el prompt menciona un material, color, acabado o gola, llama ver_catalogo
    antes de elegir el SKU. Nunca inventes SKUs.
@@ -107,9 +126,21 @@ def _contexto(prompt: str, base: dict | None) -> str:
             "Petición del cliente: " + prompt)
 
 
-def _con_anthropic(contexto: str, modelo: str, api_key: str | None) -> dict:
-    """El SDK corre el bucle de herramientas (tool_runner)."""
+def _con_anthropic(contexto: str, modelo: str, api_key: str | None,
+                   imagenes: list[str] | None = None) -> dict:
+    """El SDK corre el bucle de herramientas (tool_runner).
+
+    Las imágenes van en el primer turno. Antes este camino las ignoraba y
+    Claude diseñaba sólo con el texto aunque subieras la foto.
+    """
     from anthropic import Anthropic
+
+    from .lectura import bloque_imagen
+
+    contenido: str | list = contexto
+    if imagenes:
+        contenido = [bloque_imagen(u) for u in imagenes] + \
+                    [{"type": "text", "text": contexto}]
 
     cliente = Anthropic(api_key=api_key) if api_key else Anthropic()
     runner = cliente.beta.messages.tool_runner(
@@ -117,9 +148,11 @@ def _con_anthropic(contexto: str, modelo: str, api_key: str | None) -> dict:
         max_tokens=16000,
         system=SISTEMA,
         tools=HERRAMIENTAS,
-        messages=[{"role": "user", "content": contexto}],
+        messages=[{"role": "user", "content": contenido}],
         thinking={"type": "adaptive"},
         output_config={"effort": "high"},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
     )
     final = runner.until_done()
     if final.stop_reason == "refusal":
@@ -142,7 +175,8 @@ def disenar(prompt: str, base: dict | None = None,
         base: project.json existente para iterar sobre él (opcional).
         api_key: llave explícita. Vacío = la del entorno (lo normal).
         proveedor: anthropic | nvidia | openai_compat. Vacío = FORGE_PROVEEDOR.
-        imagenes: URLs de referencias. Se ignoran si el modelo no ve imágenes.
+        imagenes: URLs o rutas de referencias. Se ignoran si el modelo no ve
+            imágenes (los de NVIDIA de texto, como Nemotron Super).
     """
     reiniciar(base)
     cfg = proveedores.configurar(proveedor)
@@ -150,7 +184,7 @@ def disenar(prompt: str, base: dict | None = None,
     llave = api_key or cfg["api_key"]
 
     if cfg["proveedor"] == "anthropic":
-        r = _con_anthropic(contexto, cfg["modelo"], llave)
+        r = _con_anthropic(contexto, cfg["modelo"], llave, imagenes)
     else:
         r = proveedores.correr_openai_compat(
             SISTEMA, contexto, modelo=cfg["modelo"],
