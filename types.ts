@@ -427,3 +427,26 @@ export interface RepPago {
   saldoAnterior: number;
   saldoInsoluto: number;
 }
+
+export type EstadoSolicitud = 'nueva' | 'contactada' | 'cotizada' | 'descartada';
+
+/** Solicitud de cotización que llegó del sitio público (tabla solicitudes_web). */
+export interface SolicitudWeb {
+  id: string;
+  creada: string;
+  tipo: 'cocina' | 'closet' | 'bano' | 'mueble' | 'interiorismo';
+  largoM: number | null;
+  altoM: number | null;
+  sinMedidas: boolean;
+  etapa: 'obra_nueva' | 'remodelacion' | 'habitado' | null;
+  inversion: 'hasta_100' | '100_250' | '250_500' | 'mas_500' | null;
+  descripcion: string;
+  /** ruta en el bucket privado 'solicitudes'; se abre con URL firmada */
+  fotoPath: string | null;
+  nombre: string;
+  telefono: string;
+  correo: string;
+  ciudad: string;
+  estado: EstadoSolicitud;
+  notasInternas: string;
+}

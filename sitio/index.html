@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es-MX">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mono Atelier — Estudio de diseño y manufactura · Cd. Juárez</title>
+  <meta name="description"
+    content="Cocinas, vestidores, baños y mobiliario a medida en Ciudad Juárez. Un estudio de diseño que fabrica lo que dibuja: modelo 3D, realidad aumentada y cotización clara antes de cortar la primera pieza." />
+  <meta name="theme-color" content="#F2EFE8" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mono Atelier — El arte de crear espacios únicos" />
+  <meta property="og:description"
+    content="Estudio de diseño y manufactura de cocinas, vestidores, baños y mobiliario a medida. Cd. Juárez, MX." />
+  <meta property="og:locale" content="es_MX" />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F2EFE8'/%3E%3Ccircle cx='16' cy='37' r='10' fill='%23DFC24F'/%3E%3Cpath d='M26 47 40 21 54 47z' fill='%237F89B7'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./estilos.css" />
+  <!-- Sin JavaScript todo el contenido se ve; con él, entra al hacer scroll. -->
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+
+  <!-- ─────────────────────────── Navegación ─────────────────────────── -->
+  <header class="nav" data-nav>
+    <a class="marca" href="#inicio" aria-label="Mono Atelier, inicio">
+      <svg class="marca__figura" viewBox="0 0 92 40" aria-hidden="true">
+        <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
+        <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
+        <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+      </svg>
+      <span class="marca__nombre">Mono Atelier</span>
+    </a>
+
+    <nav class="nav__enlaces" aria-label="Secciones">
+      <a href="#servicios">Servicios</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#tecnologia">Tecnología</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#comunidad">Estudio</a>
+    </nav>
+
+    <a class="boton boton--chico nav__cta" href="#cotizar">Cotizar proyecto <span aria-hidden="true">→</span></a>
+
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu-movil" data-menu-boton>
+      <span class="solo-lector">Menú</span><i></i><i></i>
+    </button>
+  </header>
+
+  <div class="menu-movil" id="menu-movil" hidden data-menu>
+    <nav aria-label="Secciones">
+      <a href="#servicios"><small>01</small>Servicios</a>
+      <a href="#proceso"><small>02</small>Proceso</a>
+      <a href="#tecnologia"><small>03</small>Tecnología</a>
+      <a href="#proyectos"><small>04</small>Proyectos</a>
+      <a href="#comunidad"><small>05</small>Estudio</a>
+      <a href="#cotizar"><small>→</small>Cotizar proyecto</a>
+    </nav>
+    <p class="mono">+52 656 573 6505 · project@roninstudio.com.mx</p>
+  </div>
+
+  <main id="contenido">
+
+    <!-- ───────────────────────────── Inicio ───────────────────────────── -->
+    <section class="inicio" id="inicio">
+      <div class="inicio__texto">
+        <p class="etiqueta revela">Estudio de diseño y manufactura <span class="punto"></span> Cd. Juárez, MX <span
+            class="punto"></span> Est. 2024</p>
+        <h1 class="inicio__titulo revela">El arte de crear espacios <em>únicos.</em></h1>
+        <p class="inicio__bajada revela">Cocinas, vestidores, baños y mobiliario a medida. Diseñados por un estudio,
+          calculados al milímetro y fabricados en nuestro propio taller.</p>
+        <div class="inicio__acciones revela">
+          <a class="boton" href="#cotizar">Cotizar mi proyecto <span aria-hidden="true">→</span></a>
+          <a class="enlace" href="#proceso">Ver cómo trabajamos</a>
+        </div>
+
+        <dl class="inicio__ficha revela">
+          <div>
+            <dt>Diseño</dt>
+            <dd>Interiorismo / Cocinas / Vestidores / Baños</dd>
+          </div>
+          <div>
+            <dt>Tecnología</dt>
+            <dd>Modelo 3D / Realidad aumentada / Planos de fabricación</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Mientras llegan las fotos de obra, la portada es un alzado: lo que
+           de verdad hace el estudio antes de fabricar. Las figuras son el logo. -->
+      <figure class="inicio__lamina revela" aria-label="Alzado de una cocina con cotas en milímetros">
+        <svg viewBox="0 0 640 760" aria-hidden="true">
+          <rect width="640" height="760" fill="var(--arena)" />
+          <!-- figuras de la marca -->
+          <circle class="figura figura--circulo" cx="196" cy="246" r="138" fill="var(--mostaza)" />
+          <path class="figura figura--triangulo" d="M250 520 430 150 610 520z" fill="var(--lavanda)" />
+          <rect class="figura figura--barra" x="500" y="96" width="74" height="330" fill="var(--gris)" />
+
+          <!-- retícula editorial -->
+          <g class="reticula" stroke="var(--hueso)" stroke-width="1" opacity=".75">
+            <path d="M0 190H640M0 380H640M0 570H640M160 0V760M320 0V760M480 0V760" />
+            <g fill="var(--hueso)" stroke="none">
+              <circle cx="160" cy="190" r="3" />
+              <circle cx="320" cy="190" r="3" />
+              <circle cx="480" cy="190" r="3" />
+              <circle cx="160" cy="380" r="3" />
+              <circle cx="480" cy="380" r="3" />
+              <circle cx="320" cy="570" r="3" />
+            </g>
+          </g>
+
+          <!-- alzado a 0.17 px/mm: torre 600×2200, bases 600/1240/600 a 900, alacenas de 750 -->
+          <g class="alzado" fill="none" stroke="var(--tinta)" stroke-width="1.25" stroke-linejoin="miter">
+            <path d="M40 650H600" />
+            <!-- torre -->
+            <rect x="60" y="276" width="102" height="357" />
+            <path d="M60 633V650M162 633V650M60 470H162M60 404H162M60 344H162" />
+            <!-- bases -->
+            <rect x="162" y="497" width="414.8" height="136" />
+            <path d="M162 633V650M576.8 633V650M264 497V633M474.8 497V633M369.4 497V633" />
+            <path d="M162 542H264M162 587H264" />
+            <!-- cubierta con vuelo -->
+            <rect x="162" y="490" width="418.2" height="7" fill="var(--tinta)" />
+            <!-- alacenas -->
+            <rect x="162" y="276" width="414.8" height="127.5" />
+            <path d="M264 276V403.5M369.4 276V403.5M474.8 276V403.5" />
+            <!-- tarja y monomando -->
+            <path d="M340 490v-26c0-12 22-12 22 0v4" />
+          </g>
+
+          <!-- cotas -->
+          <g class="cotas" stroke="var(--tinta)" stroke-width=".75" fill="none">
+            <path d="M60 690H576.8M60 684V696M162 684V696M264 684V696M474.8 684V696M576.8 684V696" />
+            <path d="M608 497V650M602 497H614M602 650H614" />
+            <path d="M34 276V650M28 276H40M28 650H40" />
+          </g>
+          <g class="cotas-texto" fill="var(--tinta)" font-family="'DM Mono', ui-monospace, monospace" font-size="10"
+            text-anchor="middle">
+            <text x="111" y="710">600</text>
+            <text x="213" y="710">600</text>
+            <text x="369" y="710">1240</text>
+            <text x="526" y="710">600</text>
+            <text x="626" y="573.5" transform="rotate(-90 626 573.5)">900</text>
+            <text x="24" y="463" transform="rotate(-90 24 463)">2200</text>
+          </g>
+          <g fill="var(--tinta)" font-family="'DM Mono', ui-monospace, monospace" font-size="10"
+            letter-spacing=".12em">
+            <text x="40" y="52">FIG. 01 — ALZADO · MURO A</text>
+            <text x="600" y="52" text-anchor="end">ESC. 1:20 · MM</text>
+            <text x="40" y="738">COCINA 3040 · GOLA · CUBIERTA 19</text>
+          </g>
+        </svg>
+        <figcaption class="mono">Cada proyecto se dibuja completo antes de cortar la primera pieza.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ───────────────────────────── Cinta ────────────────────────────── -->
+    <div class="cinta" aria-hidden="true">
+      <div class="cinta__pista">
+        <span>Cocinas</span><i></i><span>Closets y vestidores</span><i></i><span>Baños</span><i></i><span>Interiorismo</span><i></i><span>Mobiliario
+          a medida</span><i></i>
+        <span>Cocinas</span><i></i><span>Closets y vestidores</span><i></i><span>Baños</span><i></i><span>Interiorismo</span><i></i><span>Mobiliario
+          a medida</span><i></i>
+      </div>
+    </div>
+
+    <!-- ─────────────────────────── Manifiesto ─────────────────────────── -->
+    <section class="bloque manifiesto" id="manifiesto">
+      <p class="etiqueta revela"><span class="num">00</span> Manifiesto</p>
+      <p class="manifiesto__frase revela">No somos una carpintería que también diseña. Somos un estudio de diseño que
+        <em>fabrica lo que dibuja.</em></p>
+
+      <div class="tercios">
+        <article class="revela">
+          <h3>Diseño primero</h3>
+          <p>Cada proyecto empieza en el restirador, no en la sierra. Proporción, luz y material se deciden antes de
+            cortar la primera pieza.</p>
+        </article>
+        <article class="revela">
+          <h3>Tecnología propia</h3>
+          <p>Nuestro motor paramétrico convierte tu idea en un modelo 3D con medidas reales, lista de corte y manual
+            de ensamble. Nada se mide a ojo.</p>
+        </article>
+        <article class="revela">
+          <h3>Manufactura honesta</h3>
+          <p>El tablero carga el peso; el tornillo sólo alinea. Construimos con la misma regla en cada mueble, se vea
+            o no se vea.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────── Servicios ─────────────────────────── -->
+    <section class="bloque servicios" id="servicios">
+      <header class="bloque__cabeza">
+        <p class="etiqueta revela"><span class="num">01</span> Servicios</p>
+        <h2 class="revela">Cuatro oficios,<br />un solo criterio.</h2>
+      </header>
+
+      <ol class="indice">
+        <li class="indice__fila revela">
+          <span class="indice__num mono">01</span>
+          <h3>Cocinas</h3>
+          <p>Integrales a medida. Sistemas de gola o jaladera, cubiertas, torres de horno e iluminación LED integrada
+            al mueble.</p>
+          <ul class="mono">
+            <li>Lineales, en L y en U</li>
+            <li>Alto brillo, laca, madera</li>
+          </ul>
+        </li>
+        <li class="indice__fila revela">
+          <span class="indice__num mono">02</span>
+          <h3>Closets y vestidores</h3>
+          <p>De piso a plafón. Colgado doble, cajoneras con vitrina, zapateras e iluminación bajo cada entrepaño.</p>
+          <ul class="mono">
+            <li>Abiertos o con puertas</li>
+            <li>Esquinas resueltas</li>
+          </ul>
+        </li>
+        <li class="indice__fila revela">
+          <span class="indice__num mono">03</span>
+          <h3>Baños</h3>
+          <p>Muebles de lavabo, lunas y almacenamiento pensados para el uso de todos los días.</p>
+          <ul class="mono">
+            <li>Flotados o a piso</li>
+            <li>Cubiertas de piedra</li>
+          </ul>
+        </li>
+        <li class="indice__fila revela">
+          <span class="indice__num mono">04</span>
+          <h3>Interiorismo y mobiliario</h3>
+          <p>Diseño de interiores y piezas especiales: libreros, centros de entretenimiento, escritorios y muebles
+            únicos.</p>
+          <ul class="mono">
+            <li>Proyecto completo</li>
+            <li>Pieza por encargo</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ───────────────────────────── Proceso ──────────────────────────── -->
+    <section class="bloque proceso oscuro" id="proceso">
+      <header class="bloque__cabeza">
+        <p class="etiqueta revela"><span class="num">02</span> Proceso</p>
+        <h2 class="revela">De tu referencia a tu casa,<br />sin perder nada en el camino.</h2>
+      </header>
+
+      <ol class="pasos">
+        <li class="revela">
+          <span class="mono">01</span>
+          <h3>Referencia</h3>
+          <p>Tráenos lo que te inspira: una foto, un tablero o una imagen hecha con IA. La leemos pieza por pieza y te
+            decimos qué se fabrica tal cual y qué conviene resolver distinto.</p>
+        </li>
+        <li class="revela">
+          <span class="mono">02</span>
+          <h3>Medidas y ficha</h3>
+          <p>Confirmamos medidas en tu espacio y dejamos por escrito qué se va a construir: módulos, materiales y
+            acabados.</p>
+        </li>
+        <li class="revela">
+          <span class="mono">03</span>
+          <h3>Modelo 3D y realidad aumentada</h3>
+          <p>Recibes tu diseño en 3D y lo ves a escala real, en tu espacio y desde tu teléfono, antes de aprobar
+            nada.</p>
+        </li>
+        <li class="revela">
+          <span class="mono">04</span>
+          <h3>Cotización y contrato</h3>
+          <p>Precio desglosado en pesos, sin letras chicas. 50% de anticipo para iniciar y factura electrónica en cada
+            pago.</p>
+        </li>
+        <li class="revela">
+          <span class="mono">05</span>
+          <h3>Fabricación e instalación</h3>
+          <p>Cortamos con lista optimizada y armamos con el manual propio de tu proyecto. Tiempo de entrega de
+            referencia: 25 días a partir de la orden.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ──────────────────────────── Tecnología ────────────────────────── -->
+    <section class="bloque tecnologia" id="tecnologia">
+      <div class="tecnologia__texto">
+        <p class="etiqueta revela"><span class="num">03</span> Tecnología</p>
+        <h2 class="revela">Míralo antes<br />de que exista.</h2>
+        <p class="revela">Este modelo lo generó nuestro motor de diseño. Cada panel tiene su medida real, y de aquí
+          mismo salen la lista de corte, los herrajes y el manual de ensamble. Gíralo.</p>
+        <ul class="datos revela">
+          <li><span class="mono">A</span>Escala real, en milímetros</li>
+          <li><span class="mono">B</span>Realidad aumentada en iOS y Android</li>
+          <li><span class="mono">C</span>Planos por pieza para el taller</li>
+        </ul>
+      </div>
+      <div class="tecnologia__visor revela" data-visor>
+        <div class="visor__espera">
+          <svg viewBox="0 0 92 40" aria-hidden="true">
+            <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
+            <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
+            <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+          </svg>
+          <button class="boton boton--linea" type="button" data-visor-boton>Cargar modelo 3D <span
+              aria-hidden="true">→</span></button>
+        </div>
+        <p class="visor__pie mono" data-visor-pie>Cocina verde sage · roble natural y laca mate</p>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────── Proyectos ─────────────────────────── -->
+    <section class="bloque proyectos" id="proyectos">
+      <header class="bloque__cabeza bloque__cabeza--fila">
+        <div>
+          <p class="etiqueta revela"><span class="num">04</span> Proyectos</p>
+          <h2 class="revela">Obra reciente.</h2>
+        </div>
+        <p class="revela">Estamos fotografiando nuestros proyectos más recientes. Mientras tanto, pídenos el
+          portafolio completo al cotizar.</p>
+      </header>
+
+      <!-- Para publicar un proyecto: reemplaza el <div class="mosaico__arte"> por
+           <img src="./proyectos/<archivo>.webp" alt="…" loading="lazy"> y su pie. -->
+      <div class="mosaico">
+        <figure class="mosaico__pieza revela">
+          <div class="mosaico__arte" data-arte="a"></div>
+          <figcaption><span>Cocina</span><span class="mono">Próximamente</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <div class="mosaico__arte" data-arte="b"></div>
+          <figcaption><span>Vestidor</span><span class="mono">Próximamente</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <div class="mosaico__arte" data-arte="c"></div>
+          <figcaption><span>Baño</span><span class="mono">Próximamente</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <div class="mosaico__arte" data-arte="d"></div>
+          <figcaption><span>Mueble a medida</span><span class="mono">Próximamente</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── Cotizar ──────────────────────────── -->
+    <section class="bloque cotizar" id="cotizar">
+      <div class="cotizar__texto">
+        <p class="etiqueta revela"><span class="num">05</span> Cotización</p>
+        <h2 class="revela">Cuéntanos<br />tu proyecto.</h2>
+        <p class="revela">Cuatro pasos, dos minutos. Sube tu foto de referencia —aunque sea hecha con IA— y un
+          diseñador del estudio la revisa antes de responderte.</p>
+        <ol class="sigue revela">
+          <li><span class="mono">1</span>Revisamos tu referencia y tus medidas.</li>
+          <li><span class="mono">2</span>Te contactamos por WhatsApp para afinar detalles.</li>
+          <li><span class="mono">3</span>Recibes tu cotización con modelo 3D.</li>
+        </ol>
+      </div>
+
+      <form class="solicitud revela" data-solicitud novalidate>
+        <div class="solicitud__avance" aria-hidden="true"><i data-avance></i></div>
+        <p class="solicitud__paso mono" data-paso-texto>Paso 1 de 4</p>
+
+        <!-- Paso 1 -->
+        <fieldset class="paso" data-paso="1">
+          <legend>¿Qué espacio quieres transformar?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="tipo" value="cocina" required /><span>Cocina</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="closet" /><span>Closet o
+                vestidor</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="bano" /><span>Baño</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="mueble" /><span>Mueble a
+                medida</span></label>
+            <label class="opcion opcion--ancha"><input type="radio" name="tipo"
+                value="interiorismo" /><span>Interiorismo completo</span></label>
+          </div>
+          <p class="error" data-error="tipo" role="alert" hidden></p>
+        </fieldset>
+
+        <!-- Paso 2 -->
+        <fieldset class="paso" data-paso="2" hidden>
+          <legend>¿Qué medidas tiene?</legend>
+          <p class="ayuda">Aproximadas está bien: las confirmamos en tu espacio antes de fabricar.</p>
+          <div class="campos campos--dos">
+            <label class="campo">
+              <span>Largo de muros con mueble (m)</span>
+              <input type="text" name="largo" inputmode="decimal" autocomplete="off" placeholder="3.20" />
+            </label>
+            <label class="campo">
+              <span>Altura de piso a techo (m)</span>
+              <input type="text" name="alto" inputmode="decimal" autocomplete="off" placeholder="2.45" />
+            </label>
+          </div>
+          <label class="casilla"><input type="checkbox" name="sin_medidas" /><span>Aún no tengo
+              medidas</span></label>
+          <div class="campos campos--dos">
+            <label class="campo">
+              <span>Etapa del espacio</span>
+              <select name="etapa">
+                <option value="">Elige una opción</option>
+                <option value="obra_nueva">Obra nueva</option>
+                <option value="remodelacion">Remodelación</option>
+                <option value="habitado">Ya habitado</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Inversión prevista (MXN)</span>
+              <select name="inversion">
+                <option value="">Aún no la defino</option>
+                <option value="hasta_100">Hasta $100 mil</option>
+                <option value="100_250">$100 a $250 mil</option>
+                <option value="250_500">$250 a $500 mil</option>
+                <option value="mas_500">Más de $500 mil</option>
+              </select>
+            </label>
+          </div>
+          <p class="error" data-error="medidas" role="alert" hidden></p>
+        </fieldset>
+
+        <!-- Paso 3 -->
+        <fieldset class="paso" data-paso="3" hidden>
+          <legend>Tu referencia</legend>
+          <label class="subir" data-subir>
+            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" />
+            <span class="subir__vacio">
+              <b>Sube una foto de referencia</b>
+              <small>JPG, PNG o WEBP · hasta 8 MB · opcional</small>
+            </span>
+            <span class="subir__lleno" hidden>
+              <img alt="" data-vista />
+              <span><b data-archivo></b><small>Toca para cambiarla</small></span>
+            </span>
+          </label>
+          <p class="error" data-error="foto" role="alert" hidden></p>
+          <label class="campo">
+            <span>¿Qué buscas? Materiales, estilo, lo que no puede faltar</span>
+            <textarea name="descripcion" rows="4" maxlength="1500"
+              placeholder="Cocina en L con isla, frentes en roble y cubierta de cuarzo…"></textarea>
+          </label>
+        </fieldset>
+
+        <!-- Paso 4 -->
+        <fieldset class="paso" data-paso="4" hidden>
+          <legend>¿A quién le respondemos?</legend>
+          <div class="campos campos--dos">
+            <label class="campo">
+              <span>Nombre</span>
+              <input type="text" name="nombre" autocomplete="name" maxlength="120" required />
+            </label>
+            <label class="campo">
+              <span>WhatsApp</span>
+              <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="24"
+                placeholder="656 000 0000" required />
+            </label>
+            <label class="campo">
+              <span>Correo (opcional)</span>
+              <input type="email" name="correo" autocomplete="email" maxlength="160" />
+            </label>
+            <label class="campo">
+              <span>Ciudad</span>
+              <input type="text" name="ciudad" autocomplete="address-level2" maxlength="80" value="Cd. Juárez" />
+            </label>
+          </div>
+          <!-- trampa para robots: una persona no ve ni llena este campo -->
+          <label class="trampa" aria-hidden="true">Sitio web<input type="text" name="sitio_web" tabindex="-1"
+              autocomplete="off" /></label>
+          <label class="casilla"><input type="checkbox" name="acepto" required /><span>Leí y acepto el <a
+                href="./privacidad/" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+          <p class="error" data-error="contacto" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="solicitud__pie">
+          <button class="enlace" type="button" data-atras hidden>← Atrás</button>
+          <button class="boton" type="button" data-siguiente>Continuar <span aria-hidden="true">→</span></button>
+          <button class="boton" type="submit" data-enviar hidden>Enviar solicitud <span
+              aria-hidden="true">→</span></button>
+        </div>
+
+        <!-- Resultado -->
+        <div class="solicitud__fin" data-fin hidden tabindex="-1">
+          <svg viewBox="0 0 92 40" aria-hidden="true">
+            <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
+            <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
+            <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+          </svg>
+          <h3 data-fin-titulo></h3>
+          <p data-fin-texto></p>
+          <p class="mono" data-fin-folio></p>
+          <a class="boton" data-fin-whatsapp target="_blank" rel="noopener">Continuar por WhatsApp <span
+              aria-hidden="true">→</span></a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ───────────────────────────── Miembros ─────────────────────────── -->
+    <section class="bloque miembros oscuro" id="miembros">
+      <div>
+        <p class="etiqueta revela"><span class="num">06</span> Miembros <span class="chapa">Próximamente</span></p>
+        <h2 class="revela">Tu proyecto,<br />siempre a la vista.</h2>
+      </div>
+      <div class="miembros__texto">
+        <p class="revela">Estamos preparando el acceso para clientes: el avance de tu proyecto, tu cotización, tu
+          contrato y tus documentos en un solo lugar, con beneficios exclusivos para quienes ya son parte de Mono
+          Atelier.</p>
+        <ul class="datos revela">
+          <li><span class="mono">A</span>Seguimiento de tu proyecto, etapa por etapa</li>
+          <li><span class="mono">B</span>Cotización, contrato y facturas siempre disponibles</li>
+          <li><span class="mono">C</span>Descuentos y preventas sólo para miembros</li>
+        </ul>
+        <a class="boton boton--claro revela"
+          href="https://wa.me/526565736505?text=Hola%2C%20quiero%20enterarme%20cuando%20abra%20el%20acceso%20de%20miembros%20de%20Mono%20Atelier."
+          target="_blank" rel="noopener">Quiero enterarme <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────── Comunidad ─────────────────────────── -->
+    <section class="bloque comunidad" id="comunidad">
+      <header class="bloque__cabeza">
+        <p class="etiqueta revela"><span class="num">07</span> Estudio abierto</p>
+        <h2 class="revela">Un punto de encuentro<br />para el diseño en Juárez.</h2>
+      </header>
+      <div class="comunidad__cuerpo">
+        <p class="comunidad__texto revela">Mono Atelier nació para unir a la comunidad a través del diseño. Queremos
+          que el estudio sea también un lugar de talleres, charlas y encuentros para quienes diseñan, construyen y
+          habitan la ciudad.</p>
+        <aside class="convocatoria revela">
+          <p class="mono">Convocatoria abierta</p>
+          <h3>Arquitectos y diseñadores de interiores</h3>
+          <p>Buscamos colaboradores para proyectos residenciales. Si diseñas y quieres ver tu trabajo fabricado con
+            este nivel de detalle, escríbenos con tu portafolio.</p>
+          <a class="enlace"
+            href="mailto:project@roninstudio.com.mx?subject=Colaboraci%C3%B3n%20%E2%80%94%20Mono%20Atelier">Enviar
+            portafolio →</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ──────────────────────────────── Pie ─────────────────────────────── -->
+  <footer class="pie oscuro">
+    <p class="pie__marca" aria-hidden="true">Mono Atelier</p>
+    <div class="pie__columnas">
+      <div>
+        <h4>Contacto</h4>
+        <a href="https://wa.me/526565736505" target="_blank" rel="noopener">+52 656 573 6505</a>
+        <a href="mailto:project@roninstudio.com.mx">project@roninstudio.com.mx</a>
+      </div>
+      <div>
+        <h4>Estudio</h4>
+        <p>Cd. Juárez, Chihuahua, México</p>
+        <p>Visitas con cita</p>
+      </div>
+      <div>
+        <h4>Sitio</h4>
+        <a href="#servicios">Servicios</a>
+        <a href="#proceso">Proceso</a>
+        <a href="#cotizar">Cotizar proyecto</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="./privacidad/">Aviso de privacidad</a>
+        <a href="/">Acceso del equipo</a>
+      </div>
+    </div>
+    <p class="pie__firma mono"><span>© 2026 Mono Atelier</span><span>A project by Ronin Studio</span></p>
+  </footer>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+
+</html>

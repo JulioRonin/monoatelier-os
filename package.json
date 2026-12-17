@@ -13,7 +13,8 @@
     "prueba:auth": "node prueba-auth.mjs",
     "prueba:facturapi": "node --experimental-strip-types prueba-facturapi.ts",
     "prueba:borrador": "npm run build:agente && node prueba-borrador.mjs",
-    "prueba:forge": "npm run build:agente && node prueba-forge.mjs"
+    "prueba:forge": "npm run build:agente && node prueba-forge.mjs",
+    "prueba:sitio": "node prueba-sitio.mjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.3.1",
@@ -31,6 +32,9 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
+    "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/italiana": "^5.3.1",
     "@types/node": "^22.14.0",
     "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-react": "^5.0.0",

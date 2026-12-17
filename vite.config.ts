@@ -28,6 +28,17 @@ export default defineConfig(({ mode }) => {
         host: '0.0.0.0',
       },
       plugins: [react(), funcionesLocales(env)],
+      // Dos sitios en un despliegue: la plataforma (/) y el sitio público
+      // (/sitio/), que no carga React ni Tailwind.
+      build: {
+        rollupOptions: {
+          input: {
+            main: path.resolve(__dirname, 'index.html'),
+            sitio: path.resolve(__dirname, 'sitio/index.html'),
+            privacidad: path.resolve(__dirname, 'sitio/privacidad/index.html'),
+          },
+        },
+      },
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)

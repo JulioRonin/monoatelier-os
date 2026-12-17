@@ -19,6 +19,7 @@ import Invoicing from './pages/Invoicing'; // New
 import PaymentReceipts from './pages/PaymentReceipts'; // New
 import Forge from './pages/Forge'; // New: motor paramétrico + AR
 import ForgeARView from './pages/ForgeARView'; // New: visor AR público (QR)
+import Solicitudes from './pages/Solicitudes'; // New: cotizaciones pedidas desde el sitio web
 import { User } from './types';
 import { api } from './lib/api';
 import { vinoDeRecuperacion } from './lib/supabaseClient';
@@ -39,7 +40,8 @@ export enum Page {
   UserManagement, // New
   Invoicing, // New
   PaymentReceipts, // New
-  Forge // New
+  Forge, // New
+  Solicitudes // New
 }
 
 const App: React.FC = () => {
@@ -204,6 +206,7 @@ const App: React.FC = () => {
           {currentPage === Page.Invoicing && <Invoicing />}
           {currentPage === Page.PaymentReceipts && <PaymentReceipts />}
           {currentPage === Page.Forge && <Forge />}
+          {currentPage === Page.Solicitudes && <Solicitudes />}
         </main>
       </div>
     </div>

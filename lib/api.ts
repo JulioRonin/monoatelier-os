@@ -1,7 +1,7 @@
 
 import { supabase } from './supabaseClient';
 import { createClient } from '@supabase/supabase-js';
-import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago } from '../types';
+import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud } from '../types';
 import type { CfdiExterno } from './cfdi';
 
 // --- MAPPING HELPERS ---
@@ -1235,5 +1235,57 @@ export const api = {
             saldo_insoluto: p.saldoInsoluto,
         }]);
         if (error) throw error;
+    },
+
+    // --- SOLICITUDES DEL SITIO ---
+
+    /**
+     * Solicitudes de cotización que llegaron del sitio público, la más nueva
+     * primero. Lanza si falla: una lista vacía se leería como "no ha escrito
+     * nadie" justo cuando hay clientes esperando respuesta.
+     */
+    async getSolicitudesWeb(): Promise<SolicitudWeb[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase
+            .from('solicitudes_web').select('*').order('creada', { ascending: false });
+        if (error) throw error;
+        return (data || []).map((d: any): SolicitudWeb => ({
+            id: d.id,
+            creada: d.creada,
+            tipo: d.tipo,
+            largoM: d.largo_m === null ? null : Number(d.largo_m),
+            altoM: d.alto_m === null ? null : Number(d.alto_m),
+            sinMedidas: !!d.sin_medidas,
+            etapa: d.etapa,
+            inversion: d.inversion,
+            descripcion: d.descripcion || '',
+            fotoPath: d.foto_path,
+            nombre: d.nombre,
+            telefono: d.telefono,
+            correo: d.correo || '',
+            ciudad: d.ciudad || '',
+            estado: d.estado,
+            notasInternas: d.notas_internas || '',
+        }));
+    },
+
+    async actualizarSolicitudWeb(id: string, cambios: { estado?: EstadoSolicitud; notasInternas?: string }): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const fila: Record<string, unknown> = {};
+        if (cambios.estado !== undefined) fila.estado = cambios.estado;
+        if (cambios.notasInternas !== undefined) fila.notas_internas = cambios.notasInternas || null;
+        // .select() para saber si de verdad cambió una fila: con RLS, un update
+        // sin permiso no da error, sólo no toca nada
+        const { data, error } = await supabase.from('solicitudes_web').update(fila).eq('id', id).select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('La solicitud no se actualizó: tu sesión no tiene permiso o ya no existe.');
+    },
+
+    /** La foto vive en un bucket privado: se abre con una URL firmada de una hora. */
+    async urlFotoSolicitud(fotoPath: string): Promise<string> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.storage.from('solicitudes').createSignedUrl(fotoPath, 3600);
+        if (error) throw error;
+        return data.signedUrl;
     }
 };
