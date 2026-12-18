@@ -232,8 +232,8 @@
         <li class="indice__fila revela">
           <span class="indice__num mono">04</span>
           <h3>Interiorismo y mobiliario</h3>
-          <p>Diseño de interiores y piezas especiales: libreros, centros de entretenimiento, escritorios y muebles
-            únicos.</p>
+          <p>Diseño de interiores residenciales, corporativos y clínicos, y piezas especiales: comedores, bares,
+            recepciones, libreros y muebles únicos.</p>
           <ul class="mono">
             <li>Proyecto completo</li>
             <li>Pieza por encargo</li>
@@ -317,31 +317,124 @@
           <p class="etiqueta revela"><span class="num">04</span> Proyectos</p>
           <h2 class="revela">Obra reciente.</h2>
         </div>
-        <p class="revela">Estamos fotografiando nuestros proyectos más recientes. Mientras tanto, pídenos el
-          portafolio completo al cotizar.</p>
+        <p class="revela">Una selección de espacios residenciales, corporativos y clínicos, y de piezas de
+          mobiliario. Toca una imagen para verla completa.</p>
       </header>
 
-      <!-- Para publicar un proyecto: reemplaza el <div class="mosaico__arte"> por
-           <img src="./proyectos/<archivo>.webp" alt="…" loading="lazy"> y su pie. -->
-      <div class="mosaico">
-        <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="a"></div>
-          <figcaption><span>Cocina</span><span class="mono">Próximamente</span></figcaption>
+      <!-- Las fotos salen de docs/Fotos trabajos/ con sitio/proyectos/revelar.py
+           (reencuadre, mejora y corrección de color). Para sumar una, ver ese archivo. -->
+      <div class="mosaico" data-galeria>
+        <figure class="mosaico__pieza mosaico__pieza--mayor revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Bar con barra en cascada">
+            <img src="./proyectos/bar-1600.webp"
+              srcset="./proyectos/bar-800.webp 800w, ./proyectos/bar-1600.webp 1600w"
+              sizes="(max-width: 1080px) 100vw, 50vw" width="1600" height="2051" loading="lazy" decoding="async"
+              alt="Bar en madera con repisas iluminadas y barra de piedra blanca en cascada frente a un muro de lambrín negro" />
+          </button>
+          <figcaption><span>Bar con barra en cascada</span><span class="mono">Residencial</span></figcaption>
         </figure>
         <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="b"></div>
-          <figcaption><span>Vestidor</span><span class="mono">Próximamente</span></figcaption>
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Cocina con isla">
+            <img src="./proyectos/cocina-1200.webp"
+              srcset="./proyectos/cocina-600.webp 600w, ./proyectos/cocina-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Cocina blanca con isla de piedra en cascada, luminaria colgante e iluminación LED bajo los muebles" />
+          </button>
+          <figcaption><span>Cocina con isla</span><span class="mono">Residencial</span></figcaption>
         </figure>
         <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="c"></div>
-          <figcaption><span>Baño</span><span class="mono">Próximamente</span></figcaption>
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Comedor en piedra clara">
+            <img src="./proyectos/comedor-marmol-1200.webp"
+              srcset="./proyectos/comedor-marmol-600.webp 600w, ./proyectos/comedor-marmol-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1493" loading="lazy" decoding="async"
+              alt="Mesa de comedor con cubierta de piedra clara veteada, base de madera y sillas tapizadas en gris" />
+          </button>
+          <figcaption><span>Comedor en piedra clara</span><span class="mono">Mobiliario</span></figcaption>
         </figure>
         <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="d"></div>
-          <figcaption><span>Mueble a medida</span><span class="mono">Próximamente</span></figcaption>
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Mesa en piedra negra">
+            <img src="./proyectos/comedor-granito-1200.webp"
+              srcset="./proyectos/comedor-granito-600.webp 600w, ./proyectos/comedor-granito-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Detalle de una mesa de comedor con cubierta de piedra negra de vetas blancas, puesta para servir" />
+          </button>
+          <figcaption><span>Mesa en piedra negra</span><span class="mono">Mobiliario</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Mesa en piedra blanca">
+            <img src="./proyectos/comedor-blanco-1200.webp"
+              srcset="./proyectos/comedor-blanco-600.webp 600w, ./proyectos/comedor-blanco-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Mesa de comedor con cubierta blanca de vetas grises y sillas tapizadas en blanco con patas de madera" />
+          </button>
+          <figcaption><span>Mesa en piedra blanca</span><span class="mono">Mobiliario</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza mosaico__pieza--ancha revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Sala de descanso">
+            <img src="./proyectos/sala-corporativa-1600.webp"
+              srcset="./proyectos/sala-corporativa-800.webp 800w, ./proyectos/sala-corporativa-1600.webp 1600w"
+              sizes="(max-width: 1080px) 100vw, 50vw" width="1600" height="1000" loading="lazy" decoding="async"
+              alt="Sala de descanso corporativa con muro de lambrín de madera, barra, mesas altas y piso de madera" />
+          </button>
+          <figcaption><span>Sala de descanso</span><span class="mono">Corporativo</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Barra y muro de lambrín">
+            <img src="./proyectos/sala-barra-1200.webp"
+              srcset="./proyectos/sala-barra-600.webp 600w, ./proyectos/sala-barra-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Muro de lambrín de madera de doble altura con barra, junto a mesas altas y ventanales" />
+          </button>
+          <figcaption><span>Barra y muro de lambrín</span><span class="mono">Corporativo</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Sala de juntas">
+            <img src="./proyectos/sala-juntas-1200.webp"
+              srcset="./proyectos/sala-juntas-600.webp 600w, ./proyectos/sala-juntas-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Sala de juntas con mesa larga de madera y muro de lambrín con iluminación cálida detrás de la pantalla" />
+          </button>
+          <figcaption><span>Sala de juntas</span><span class="mono">Corporativo</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Muro de lambrín iluminado">
+            <img src="./proyectos/sala-juntas-muro-1200.webp"
+              srcset="./proyectos/sala-juntas-muro-600.webp 600w, ./proyectos/sala-juntas-muro-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Muro de lambrín de madera con repisa flotante e iluminación LED cálida alrededor de una pantalla" />
+          </button>
+          <figcaption><span>Muro de lambrín iluminado</span><span class="mono">Corporativo</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Recepción de consultorio">
+            <img src="./proyectos/consultorio-recepcion-1200.webp"
+              srcset="./proyectos/consultorio-recepcion-600.webp 600w, ./proyectos/consultorio-recepcion-1200.webp 1200w"
+              sizes="(max-width: 1080px) 50vw, 25vw" width="1200" height="1494" loading="lazy" decoding="async"
+              alt="Mostrador de recepción en madera oscura y piedra negra frente a un muro de piedra clara con letrero" />
+          </button>
+          <figcaption><span>Recepción de consultorio</span><span class="mono">Clínica</span></figcaption>
+        </figure>
+        <figure class="mosaico__pieza mosaico__pieza--ancha revela">
+          <button class="mosaico__abrir" type="button" data-ampliar aria-label="Ampliar: Sala de espera">
+            <img src="./proyectos/consultorio-espera-1600.webp"
+              srcset="./proyectos/consultorio-espera-800.webp 800w, ./proyectos/consultorio-espera-1600.webp 1600w"
+              sizes="(max-width: 1080px) 100vw, 50vw" width="1600" height="1000" loading="lazy" decoding="async"
+              alt="Sala de espera con muros revestidos en madera oscura y banca corrida en L" />
+          </button>
+          <figcaption><span>Sala de espera</span><span class="mono">Clínica</span></figcaption>
         </figure>
       </div>
     </section>
+
+    <dialog class="visor-foto" data-visor-foto aria-label="Proyecto ampliado">
+      <button class="visor-foto__cerrar" type="button" data-cerrar aria-label="Cerrar">Cerrar ×</button>
+      <button class="visor-foto__paso visor-foto__paso--antes" type="button" data-antes aria-label="Foto anterior">←</button>
+      <figure>
+        <img alt="" data-foto />
+        <figcaption><span data-foto-titulo></span><span class="mono" data-foto-tipo></span></figcaption>
+      </figure>
+      <button class="visor-foto__paso visor-foto__paso--despues" type="button" data-despues aria-label="Foto siguiente">→</button>
+    </dialog>
 
     <!-- ───────────────────────────── Cotizar ──────────────────────────── -->
     <section class="bloque cotizar" id="cotizar">

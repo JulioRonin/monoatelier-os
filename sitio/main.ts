@@ -54,6 +54,41 @@ if ('IntersectionObserver' in window) {
 const formulario = document.querySelector<HTMLFormElement>('[data-solicitud]');
 if (formulario) iniciarSolicitud(formulario);
 
+// ── galería: ampliar una foto ────────────────────────────────────────────
+const visorFoto = document.querySelector<HTMLDialogElement>('[data-visor-foto]');
+const piezas = [...document.querySelectorAll<HTMLElement>('[data-galeria] .mosaico__pieza')];
+if (visorFoto && piezas.length && typeof visorFoto.showModal === 'function') {
+    const foto = visorFoto.querySelector<HTMLImageElement>('[data-foto]')!;
+    const titulo = visorFoto.querySelector<HTMLElement>('[data-foto-titulo]')!;
+    const tipo = visorFoto.querySelector<HTMLElement>('[data-foto-tipo]')!;
+    let actual = 0;
+    const pintar = (i: number) => {
+        actual = (i + piezas.length) % piezas.length;
+        const img = piezas[actual].querySelector('img')!;
+        const [nombre, clase] = piezas[actual].querySelectorAll('figcaption span');
+        // la versión más grande que ya trae el srcset
+        foto.src = img.srcset.split(',').pop()!.trim().split(' ')[0];
+        foto.alt = img.alt;
+        titulo.textContent = nombre.textContent;
+        tipo.textContent = `${clase.textContent} · ${actual + 1} / ${piezas.length}`;
+    };
+    piezas.forEach((p, i) => p.querySelector('[data-ampliar]')?.addEventListener('click', () => {
+        pintar(i);
+        visorFoto.showModal();
+    }));
+    visorFoto.querySelector('[data-cerrar]')!.addEventListener('click', () => visorFoto.close());
+    visorFoto.querySelector('[data-antes]')!.addEventListener('click', () => pintar(actual - 1));
+    visorFoto.querySelector('[data-despues]')!.addEventListener('click', () => pintar(actual + 1));
+    visorFoto.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') pintar(actual - 1);
+        if (e.key === 'ArrowRight') pintar(actual + 1);
+    });
+    // clic en el fondo (fuera de la foto y de los botones) cierra
+    visorFoto.addEventListener('click', e => { if (e.target === visorFoto || (e.target as HTMLElement).tagName === 'FIGURE') visorFoto.close(); });
+    // al cerrar, el foco regresa a la foto que se abrió
+    visorFoto.addEventListener('close', () => piezas[actual].querySelector<HTMLElement>('[data-ampliar]')?.focus());
+}
+
 // ── visor 3D: se descarga al pedirlo ─────────────────────────────────────
 const visor = document.querySelector<HTMLElement>('[data-visor]');
 const botonVisor = visor?.querySelector<HTMLButtonElement>('[data-visor-boton]');

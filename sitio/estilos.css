@@ -376,24 +376,35 @@ h3 {
 /* ── Proyectos ──────────────────────────────────────────────────────── */
 
 .proyectos { padding-top: 0; }
-.mosaico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-.mosaico__pieza { display: flex; flex-direction: column; background: var(--hueso); }
-.mosaico__arte, .mosaico__pieza img { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
-.mosaico__arte { position: relative; overflow: hidden; background: var(--arena); }
-.mosaico__arte::before, .mosaico__arte::after { content: ''; position: absolute; transition: transform .9s var(--suave); }
-.mosaico__pieza:hover .mosaico__arte::before { transform: translateY(-4%) scale(1.04); }
-.mosaico__pieza:hover .mosaico__arte::after { transform: translateY(3%); }
-[data-arte="a"]::before { width: 58%; aspect-ratio: 1; border-radius: 50%; background: var(--mostaza); left: 21%; top: 26%; }
-[data-arte="a"]::after { left: 12%; right: 12%; bottom: 16%; height: 1px; background: var(--tinta); }
-[data-arte="b"]::before { inset: 22% 18% 18%; background: var(--lavanda); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-[data-arte="b"]::after { left: 12%; right: 12%; bottom: 16%; height: 1px; background: var(--tinta); }
-[data-arte="c"]::before { width: 22%; top: 14%; bottom: 18%; left: 39%; background: var(--gris); }
-[data-arte="c"]::after { left: 12%; right: 12%; bottom: 16%; height: 1px; background: var(--tinta); }
-[data-arte="d"]::before { width: 44%; aspect-ratio: 1; border-radius: 50%; background: var(--mostaza); left: 14%; bottom: 18%; }
-[data-arte="d"]::after { width: 30%; top: 20%; bottom: 18%; right: 16%; background: var(--lavanda); mix-blend-mode: multiply; }
-.mosaico figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 16px 18px 20px; flex: 1; align-content: start; }
+.mosaico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px; }
+.mosaico__pieza { display: flex; flex-direction: column; background: var(--hueso); min-width: 0; }
+.mosaico__abrir { display: block; padding: 0; border: 0; background: var(--arena); cursor: zoom-in; overflow: hidden; }
+.mosaico__pieza img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 1.2s var(--suave); }
+.mosaico__abrir:hover img, .mosaico__abrir:focus-visible img { transform: scale(1.035); }
+.mosaico__abrir:focus-visible { outline: 2px solid var(--lavanda); outline-offset: -2px; }
+/* dos columnas de ancho, una fila de alto: 8:5 iguala la altura de un retrato 4:5 */
+.mosaico__pieza--ancha { grid-column: span 2; }
+.mosaico__pieza--ancha img { aspect-ratio: 8 / 5; }
+/* la pieza mayor ocupa dos columnas y dos filas; su foto llena el alto que le toque */
+.mosaico__pieza--mayor { grid-column: span 2; grid-row: span 2; }
+.mosaico__pieza--mayor .mosaico__abrir { flex: 1; min-height: 0; position: relative; }
+.mosaico__pieza--mayor img { position: absolute; inset: 0; aspect-ratio: auto; }
+.mosaico figcaption { display: grid; gap: 4px; padding: 16px 18px 24px; }
 .mosaico figcaption span:first-child { font-family: var(--titulo); font-size: 1.35rem; }
 .mosaico figcaption .mono { color: var(--tinta-2); }
+
+.visor-foto { border: 0; padding: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; background: rgba(22, 19, 47, .96); color: var(--hueso); }
+.visor-foto[open] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.visor-foto::backdrop { background: rgba(22, 19, 47, .96); }
+.visor-foto figure { display: grid; gap: 14px; justify-items: center; align-content: center; height: 100dvh; padding: 64px 0 28px; min-width: 0; }
+.visor-foto img { max-width: 100%; max-height: calc(100dvh - 150px); width: auto; height: auto; object-fit: contain; }
+.visor-foto figcaption { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; justify-content: center; }
+.visor-foto figcaption span:first-child { font-family: var(--titulo); font-size: 1.5rem; }
+.visor-foto .mono { color: rgba(242, 239, 232, .7); }
+.visor-foto button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; }
+.visor-foto button:focus-visible { outline: 2px solid var(--mostaza); outline-offset: 2px; }
+.visor-foto__cerrar { position: absolute; top: 18px; right: var(--margen); font-size: .72rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; padding: 10px 0; }
+.visor-foto__paso { font-size: 1.6rem; width: clamp(48px, 7vw, 96px); height: 96px; }
 
 /* ── Cotizar ────────────────────────────────────────────────────────── */
 
@@ -679,6 +690,8 @@ h3 {
   .pasos li:nth-child(n+3) { border-top: 1px solid var(--linea); }
   .pasos .mono { margin-bottom: 28px; }
   .mosaico { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mosaico__pieza--mayor { grid-row: span 1; }
+  .mosaico__pieza--mayor img { position: static; aspect-ratio: 4 / 5; }
   .indice__fila { grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.2fr); }
   .indice__fila ul { display: none; }
 }

@@ -116,14 +116,42 @@ Cuando el sitio viva en `monoatelier.com.mx` y la plataforma en otro dominio,
 el botón "Ver mi diseño en 3D y AR" (hoy `/?ar=<id>`, mismo dominio) tiene que
 apuntar al dominio de la plataforma.
 
-## Publicar fotos de proyectos
+## Fotos de proyectos
 
-1. Exporta cada foto en WEBP, proporción 4:5, de unos 1600 px de alto.
-2. Ponlas en `sitio/proyectos/`.
-3. En `sitio/index.html`, sección *Proyectos*, cambia cada
-   `<div class="mosaico__arte" …>` por
-   `<img src="./proyectos/archivo.webp" alt="Cocina en roble, Campestre" loading="lazy">`
-   y su pie (nombre y año en vez de "Próximamente").
+Las fotos originales —tal como salieron del teléfono— van en
+`docs/Fotos trabajos/` y no se tocan. Las del sitio salen de ahí con
+`sitio/proyectos/revelar.py`, en tres pasos:
+
+1. **Reencuadre.** Quita lo que distrae (un pasillo al fondo, cables en el
+   piso, el logotipo o la pantalla de un cliente, alguien que se atravesó) y
+   deja la proporción de la galería.
+2. **Mejora con Higgsfield** (Image Upscale a 4K, 2 créditos por foto): sube
+   resolución y nitidez. Es manual: se suben los recortes y se bajan las
+   mejoradas. Redibuja el detalle fino (veta, textura) sin mover formas; donde
+   inventa algo que no estaba, como el texto de una etiqueta, el script regresa
+   a los píxeles originales.
+3. **Revelado.** Balance de blancos, exposición, sombras y una gradación común
+   (neutros cálidos, negros ligeramente mate, saturación contenida) para que
+   fotos tomadas con luces distintas se lean como una sola serie.
+
+Nada de esto mueve, borra ni inventa un mueble.
+
+Para sumar una foto:
+
+1. Súbela a `docs/Fotos trabajos/`.
+2. Agrega su renglón a `FOTOS` en `sitio/proyectos/revelar.py` (archivo,
+   recorte y tamaño) y, si hace falta, sus ajustes en `AJUSTES`.
+3. `python3 sitio/proyectos/revelar.py recortar <carpeta>`, mejora ese recorte
+   en Higgsfield y guárdalo con el mismo nombre en otra carpeta.
+4. `python3 sitio/proyectos/revelar.py exportar <carpeta de mejoradas>`.
+5. Agrega su `<figure>` en la sección *Proyectos* de `sitio/index.html`. La
+   galería es una retícula de 4 columnas: un retrato ocupa 1, una foto
+   horizontal (`mosaico__pieza--ancha`) ocupa 2, y la principal
+   (`mosaico__pieza--mayor`) 2 × 2. Para que no queden huecos, la suma por
+   fila tiene que dar 4.
+
+Antes de publicar una foto, revisa que no enseñe el nombre o el logotipo de un
+cliente sin su permiso.
 
 ## Poner el dominio monoatelier.com.mx
 
@@ -140,7 +168,8 @@ cambia nada, y hacerlo mal deja al equipo sin login.
 
 ## Antes de publicarlo
 
-- [ ] Fotos reales de proyectos (hoy hay composiciones de marca en su lugar).
+- [ ] La foto de la recepción del consultorio enseña el nombre de los doctores
+      en el letrero: confirmar que el cliente está de acuerdo, o quitarla.
 - [ ] Aviso de privacidad: falta razón social y domicilio del responsable, y
       quitar el recuadro rojo de "Borrador".
 - [ ] Términos y condiciones: es un borrador armado con la plantilla de
