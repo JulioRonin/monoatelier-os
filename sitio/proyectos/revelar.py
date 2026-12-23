@@ -14,7 +14,7 @@ Las fotos originales (teléfono, tal como llegaron) viven en
                 fotos tomadas con luces distintas se lean como una sola serie.
 
     python3 sitio/proyectos/revelar.py recortar <carpeta>
-    python3 sitio/proyectos/revelar.py exportar [<carpeta con las mejoradas>]
+    python3 sitio/proyectos/revelar.py exportar [<carpeta con las mejoradas> [foto …]]
 
 Nada de esto mueve, borra ni inventa un mueble: recortar es encuadrar y
 revelar es luz y color. La mejora de Higgsfield sí redibuja el detalle fino
@@ -35,16 +35,17 @@ ORIGINALES = os.path.join(RAIZ, 'docs', 'Fotos trabajos')
 SALIDA = os.path.dirname(os.path.abspath(__file__))
 
 # nombre en el sitio → archivo original, recorte (x0, y0, x1, y1) y anchos a exportar
-RETRATO, GRANDE = (600, 1200), (800, 1600)
+# Los cinco del acordeón salen además a 1600: abiertos ocupan media pantalla.
+RETRATO, GRANDE, OBRA = (600, 1200), (800, 1600), (800, 1600)
 FOTOS = {
     'bar':                   ('bar.jpeg',           (0, 0, 1200, 1540),     GRANDE),
-    'cocina':                ('cocina 1.jpeg',      (60, 90, 1140, 1440),   RETRATO),
-    'comedor-marmol':        ('Comedor.jpeg',       (0, 400, 960, 1600),    RETRATO),   # sin el pasillo del fondo
+    'cocina':                ('cocina 1.jpeg',      (60, 90, 1140, 1440),   OBRA),
+    'comedor-marmol':        ('Comedor.jpeg',       (0, 400, 960, 1600),    OBRA),   # sin el pasillo del fondo
     'comedor-granito':       ('Comedor 2.jpeg',     (0, 60, 1200, 1560),    RETRATO),
     'comedor-blanco':        ('comedor 1.jpeg',     (0, 50, 1200, 1550),    RETRATO),
     'sala-corporativa':      ('sala 1.jpeg',        (0, 100, 1600, 1100),   GRANDE),
     'sala-barra':            ('sala.jpeg',          (640, 0, 1600, 1200),   RETRATO),   # sin el logotipo ni la pantalla del cliente
-    'sala-juntas':           ('juntas.jpeg',        (60, 250, 1140, 1600),  RETRATO),   # menos plafón
+    'sala-juntas':           ('juntas.jpeg',        (60, 250, 1140, 1600),  OBRA),   # menos plafón
     'sala-juntas-muro':      ('juntas 1.jpeg',      (240, 220, 1200, 1420), RETRATO),   # sin los cables del piso
     'consultorio-recepcion': ('consultorio.jpeg',   (250, 300, 1200, 1487), RETRATO),   # sin el brazo en primer plano
     'consultorio-espera':    ('consultorio 1.jpeg', (0, 100, 1600, 1100),   GRANDE),
@@ -55,6 +56,16 @@ FOTOS = {
 RESTAURAR = {
     'comedor-granito': [(520, 285, 635, 665)],   # la botella: su etiqueta salía con letras inventadas
 }
+
+# Acercamientos para las figuras de la portada: foto, zona del recorte y ancho.
+DETALLES = {
+    'detalle-lambrin': ('sala-juntas-muro', (0, 560, 330, 800), 1100),
+    'detalle-tela':    ('comedor-marmol',   (90, 390, 560, 860), 1000),
+    'detalle-piedra':  ('comedor-granito',  (20, 690, 1130, 1435), 1500),
+    'detalle-cascada': ('bar',              (310, 780, 760, 1340), 1100),
+}
+# La portada llena la pantalla: va a 2400 de ancho.
+PORTADA = ('bar', 2400)
 
 # Ajustes de revelado. Lo que una foto no indica usa BASE.
 BASE = dict(
@@ -153,8 +164,10 @@ def revelar(im, nombre):
     return Image.fromarray((np.clip(s, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
-def exportar(mejoradas=None):
+def exportar(mejoradas=None, solo=None):
     for nombre, (_, _, anchos) in FOTOS.items():
+        if solo and nombre not in solo:
+            continue
         ruta = os.path.join(mejoradas, nombre + '.png') if mejoradas else None
         if ruta and os.path.exists(ruta):
             fuente, origen = restaurar(Image.open(ruta).convert('RGB'), nombre), 'mejorada'
@@ -165,6 +178,18 @@ def exportar(mejoradas=None):
             alto = round(revelada.height * ancho / revelada.width)
             salida = os.path.join(SALIDA, f'{nombre}-{ancho}.webp')
             revelada.resize((ancho, alto), Image.LANCZOS).save(salida, 'WEBP', quality=82, method=6)
+        if nombre == PORTADA[0] and revelada.width >= PORTADA[1]:
+            ancho = PORTADA[1]
+            revelada.resize((ancho, round(revelada.height * ancho / revelada.width)), Image.LANCZOS).save(
+                os.path.join(SALIDA, f'{nombre}-{ancho}.webp'), 'WEBP', quality=76, method=6)
+        for detalle, (de, zona, ancho) in DETALLES.items():
+            if de != nombre:
+                continue
+            f = revelada.width / recortar(nombre).width
+            pieza = revelada.crop(tuple(int(v * f) for v in zona))
+            ancho = min(ancho, pieza.width)
+            pieza.resize((ancho, round(pieza.height * ancho / pieza.width)), Image.LANCZOS).save(
+                os.path.join(SALIDA, f'{detalle}.webp'), 'WEBP', quality=82, method=6)
         print(f'{nombre:24s} {origen:20s} {anchos[-1]}×{round(revelada.height * anchos[-1] / revelada.width)}')
 
 
@@ -177,6 +202,6 @@ if __name__ == '__main__':
             im.save(os.path.join(sys.argv[2], nombre + '.png'))
             print(f'{nombre:24s} {im.width}×{im.height}')
     elif paso == 'exportar':
-        exportar(sys.argv[2] if len(sys.argv) > 2 else None)
+        exportar(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3:])
     else:
         sys.exit(__doc__)

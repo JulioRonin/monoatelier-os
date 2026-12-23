@@ -12,24 +12,67 @@ un poco de TypeScript.
 
 | Pieza | Archivo |
 |---|---|
-| Portada, servicios, proceso, proyectos, miembros, estudio abierto | `sitio/index.html` |
-| Identidad (colores, tipografías, retícula) | `sitio/estilos.css` |
+| Página: portada, materiales, obra, escena 3D, servicios, proceso, cotización | `sitio/index.html` |
+| Identidad (colores, letra, planos) | `sitio/estilos.css` |
+| Portada que se abre, parallax y acordeón | `sitio/movimiento.ts` |
+| Escena 3D: modo interactivo y modo hiperrealista | `sitio/escena/visor.ts` |
+| Realidad aumentada y la página del código QR | `sitio/escena/ar.ts`, `sitio/ar/` |
+| El bar en 3D: modelo, texturas y renders | `sitio/escena/bar.py`, `sitio/escena/texturas.py` |
+| Fotos de obra y acercamientos | `sitio/proyectos/revelar.py` |
 | Solicitud de cotización en 4 pasos, con foto de referencia | `sitio/solicitud.ts` |
-| Visor 3D de una cocina real del motor (se descarga al pedirlo) | `sitio/demo3d.ts`, `sitio/demo-cocina.json` |
-| Aviso de privacidad (**borrador**) | `sitio/privacidad/index.html` |
-| Tabla y bucket de solicitudes | `supabase/migrations/20261217_solicitudes_web.sql` |
 | Cotización estimada: precios públicos y cálculo | `sitio/estimador.ts`, `supabase/migrations/20261218_estimador_web.sql` |
 | Dónde se deciden los precios públicos | plataforma → **Precios → Estimador del sitio** (`components/EstimadorSitio.tsx`) |
 | Cuenta de cliente: registro, entrada y panel | `sitio/cuenta/` |
 | Funciones y permisos de las cuentas | `supabase/migrations/20261219_cuentas_cliente.sql` |
 | Dónde se liga una cuenta con su cliente | plataforma → **Clients → Cuentas del sitio** (`components/CuentasSitio.tsx`) |
-| Términos y condiciones (**borrador**) | `sitio/terminos/index.html` |
+| Términos y aviso de privacidad (**borradores**) | `sitio/terminos/`, `sitio/privacidad/` |
+| Tabla y bucket de solicitudes | `supabase/migrations/20261217_solicitudes_web.sql` |
 | Dónde se atienden | plataforma → **Solicitudes** (`pages/Solicitudes.tsx`) |
 
-La identidad sale de la plantilla de cotización: tinta azul marino, las tres
-figuras del logo (círculo mostaza, triángulo lavanda, barra gris), una didona
-para títulos y una geométrica tipo Futura para texto. Las tipografías van
-dentro del sitio (no se piden a Google).
+### La identidad
+
+Sale de la plantilla de cotización (`Documentos/TEMPLATE Mono Atelier .pdf`),
+que es constructivista: el logotipo está sacado en vectores de ahí, y también
+su azul tinta (`#0C0431`), mostaza (`#E1C34F`), lavanda (`#7D88B4`) y gris.
+Las tres figuras del logotipo no son adorno: son las ventanas por donde se ven
+la obra y los materiales. Una sola letra, Jost (la Futura libre; la plantilla
+usa Futura).
+
+Lo que se evita a propósito, porque es lo que hace que una página parezca
+plantilla: fondo crema con serif de alto contraste, etiquetas en MAYÚSCULAS
+sobre cada título, "01 / 02 / 03" donde no hay una secuencia, flechas en los
+botones, texto en monoespaciada y todo apareciendo con un desvanecido.
+
+## La escena 3D
+
+Es el bar de la portada, recreado en 3D. **Las medidas se estimaron sobre la
+foto** (`MEDIDAS`, al principio de `sitio/escena/bar.py`): con las reales, se
+cambian ahí y se vuelve a generar todo.
+
+- **Interactivo**: three.js en vivo. Se gira, se abren puertas, se cambia la
+  madera (ámbar, nogal, ébano) y la piedra (blanca, negra).
+- **Hiperrealista**: 25 renders de Blender (Cycles) sobre el mismo arco de
+  cámara; al arrastrar se pasa de uno a otro. Van con el acabado original.
+- **Verlo en mi espacio**: en iPhone abre Quick Look (USDZ) y en Android Scene
+  Viewer (GLB), a tamaño real y sin instalar nada. En computadora enseña un
+  código QR que lleva a `/sitio/ar/`.
+
+Scene Viewer baja el archivo desde los servidores de Google, así que **en
+Android la realidad aumentada no funciona en las vistas previas de Vercel**
+(piden sesión): se prueba en producción.
+
+Para regenerarla (Python 3.13):
+
+```
+python3.13 -m venv bl && bl/bin/pip install bpy numpy pillow scipy
+bl/bin/python sitio/escena/texturas.py tx
+bl/bin/python sitio/escena/bar.py tx modelos sitio/escena/modelos
+bl/bin/python sitio/escena/bar.py tx render cuadros 0-24 64 1440   # ~2 min por cuadro en 4 núcleos
+```
+
+Los cuadros se guardan como `sitio/escena/cuadros/00.webp` … `24.webp`. Si se
+mueve la cámara en `CAMARA`, hay que rehacer modelos **y** cuadros: comparten
+encuadre.
 
 ## Para que las solicitudes lleguen
 
@@ -144,11 +187,11 @@ Para sumar una foto:
 3. `python3 sitio/proyectos/revelar.py recortar <carpeta>`, mejora ese recorte
    en Higgsfield y guárdalo con el mismo nombre en otra carpeta.
 4. `python3 sitio/proyectos/revelar.py exportar <carpeta de mejoradas>`.
-5. Agrega su `<figure>` en la sección *Proyectos* de `sitio/index.html`. La
-   galería es una retícula de 4 columnas: un retrato ocupa 1, una foto
-   horizontal (`mosaico__pieza--ancha`) ocupa 2, y la principal
-   (`mosaico__pieza--mayor`) 2 × 2. Para que no queden huecos, la suma por
-   fila tiene que dar 4.
+5. En `sitio/index.html`, sección *Obra*, cambia una de las cinco `.hoja` del
+   acordeón. Son cinco a propósito: con más, las cerradas quedan muy angostas.
+
+Las fotos que no están en el acordeón siguen en la carpeta por si se quieren
+rotar.
 
 Antes de publicar una foto, revisa que no enseñe el nombre o el logotipo de un
 cliente sin su permiso.
@@ -168,8 +211,6 @@ cambia nada, y hacerlo mal deja al equipo sin login.
 
 ## Antes de publicarlo
 
-- [ ] La foto de la recepción del consultorio enseña el nombre de los doctores
-      en el letrero: confirmar que el cliente está de acuerdo, o quitarla.
 - [ ] Aviso de privacidad: falta razón social y domicilio del responsable, y
       quitar el recuadro rojo de "Borrador".
 - [ ] Términos y condiciones: es un borrador armado con la plantilla de
