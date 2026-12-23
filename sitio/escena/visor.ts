@@ -295,20 +295,44 @@ export async function montarVisor(visor: HTMLElement) {
 
     // ── ciclo: sólo dibuja si algo cambió y se está viendo ─────────────────
     new IntersectionObserver(([e]) => { enVista = e.isIntersecting; sucio ||= enVista; }).observe(marco);
-    const cuadro = () => {
+    // Todo avanza por tiempo, no por cuadro: en un teléfono lento las puertas
+    // tardan lo mismo en abrir, sólo se ven menos pasos.
+    const NITIDO = Math.min(devicePixelRatio, 2);
+    let antes = 0, escala = 1, lentos = 0, seguido = false;
+    const nitidez = (e: number) => { escala = e; vivo?.renderer.setPixelRatio(NITIDO * e); };
+    const cuadro = (ahora: number) => {
         requestAnimationFrame(cuadro);
-        if (!enVista || document.hidden) return;
-        if (!toque && Math.abs(impulso) > .01) { meta = limitar(meta + impulso, CAMARA.az_min, CAMARA.az_max); impulso *= .92; sucio = true; }
-        const k = quieto ? 1 : .22;
-        if (Math.abs(meta - az) > .01 || Math.abs(metaEl - el) > .01) { az += (meta - az) * k; el += (metaEl - el) * k; sucio = true; }
+        const dt = Math.min(1, (ahora - antes) / 1000);
+        antes = ahora;
+        if (!enVista || document.hidden) { seguido = false; return; }
+        const avance = (ritmo: number) => quieto ? 1 : 1 - Math.exp(-dt * ritmo);
+        if (!toque && Math.abs(impulso) > .01) {
+            const n = dt * 60;
+            meta = limitar(meta + impulso * n, CAMARA.az_min, CAMARA.az_max);
+            impulso *= .92 ** n;
+            sucio = true;
+        }
+        if (Math.abs(meta - az) > .01 || Math.abs(metaEl - el) > .01) {
+            const k = avance(15);
+            az += (meta - az) * k; el += (metaEl - el) * k; sucio = true;
+        }
         for (const p of vivo?.puertas ?? []) {
             const fin = vivo!.abiertas ? p.abre : 0;
             if (Math.abs(fin - p.ang) < .001) continue;
-            p.ang += (fin - p.ang) * (quieto ? 1 : .09);
+            p.ang += (fin - p.ang) * avance(5.5);
             p.o.rotation.y = p.ang;
             sucio = true;
         }
-        if (!sucio) return;
+        if (!sucio) {
+            seguido = false; lentos = 0;
+            // ya nada se mueve: se repinta una vez con toda la nitidez
+            if (escala < 1 && modo === 'modelo' && !toque) { nitidez(1); vivo?.renderer.render(vivo.escena, vivo.camara); }
+            return;
+        }
+        // si no da los 24 cuadros por segundo, se mueve con menos resolución
+        if (seguido && modo === 'modelo' && dt > .042) { if (++lentos >= 3 && escala > .45) { nitidez(escala * .72); lentos = 0; } }
+        else lentos = 0;
+        seguido = true;
         sucio = false;
         visor.dataset.angulo = az.toFixed(1);
         if (modo === 'render') pintarRender();
@@ -333,5 +357,5 @@ export async function montarVisor(visor: HTMLElement) {
         botones.forEach(b => { if (b.dataset.modoBoton === 'modelo') b.disabled = true; });
         await cambiar('render');
     }
-    cuadro();
+    requestAnimationFrame(cuadro);
 }
