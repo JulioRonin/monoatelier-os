@@ -4,47 +4,47 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mono Atelier — Estudio de diseño y manufactura · Cd. Juárez</title>
+  <title>Mono Atelier, estudio de diseño y taller en Ciudad Juárez</title>
   <meta name="description"
-    content="Cocinas, vestidores, baños y mobiliario a medida en Ciudad Juárez. Un estudio de diseño que fabrica lo que dibuja: modelo 3D, realidad aumentada y cotización clara antes de cortar la primera pieza." />
-  <meta name="theme-color" content="#F2EFE8" />
+    content="Cocinas, vestidores, baños y mobiliario a medida en Ciudad Juárez. Un estudio de diseño con su propio taller: ves tu proyecto en 3D y en tu espacio antes de fabricarlo." />
+  <meta name="theme-color" content="#FFFFFF" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Mono Atelier — El arte de crear espacios únicos" />
-  <meta property="og:description"
-    content="Estudio de diseño y manufactura de cocinas, vestidores, baños y mobiliario a medida. Cd. Juárez, MX." />
+  <meta property="og:title" content="Mono Atelier" />
+  <meta property="og:description" content="Estudio de diseño y taller de cocinas, vestidores, baños y mobiliario a medida en Ciudad Juárez." />
   <meta property="og:locale" content="es_MX" />
   <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F2EFE8'/%3E%3Ccircle cx='16' cy='37' r='10' fill='%23DFC24F'/%3E%3Cpath d='M26 47 40 21 54 47z' fill='%237F89B7'/%3E%3C/svg%3E" />
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='17' cy='40' r='13' fill='%23E1C34F'/%3E%3Cpath d='M26 53 43 18 60 53z' fill='%237D88B4'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./estilos.css" />
-  <!-- Sin JavaScript todo el contenido se ve; con él, entra al hacer scroll. -->
+  <link rel="preload" as="image" href="./proyectos/bar-1600.webp" media="(max-width: 860px)" />
+  <link rel="preload" as="image" href="./proyectos/bar-2400.webp" media="(min-width: 861px)" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 
 <body>
   <a class="salto" href="#contenido">Saltar al contenido</a>
 
-  <!-- ─────────────────────────── Navegación ─────────────────────────── -->
+  <!-- las tres figuras del logotipo, para reusarlas en pequeño -->
+  <svg width="0" height="0" class="solo-lector" aria-hidden="true">
+    <symbol id="figuras" viewBox="0 0 92 40">
+      <circle cx="14" cy="25" r="13" fill="#E1C34F" />
+      <path d="M30 38 51 4 72 38z" fill="#7D88B4" />
+      <rect x="80" y="2" width="11" height="36" fill="var(--barra, #D9D9DC)" />
+    </symbol>
+  </svg>
+
   <header class="nav" data-nav>
     <a class="marca" href="#inicio" aria-label="Mono Atelier, inicio">
-      <svg class="marca__figura" viewBox="0 0 92 40" aria-hidden="true">
-        <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
-        <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
-        <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
-      </svg>
+      <svg class="marca__figura" viewBox="0 0 92 40" aria-hidden="true"><use href="#figuras" /></svg>
       <span class="marca__nombre">Mono Atelier</span>
     </a>
-
     <nav class="nav__enlaces" aria-label="Secciones">
+      <a href="#obra">Obra</a>
+      <a href="#escena">Escena 3D</a>
       <a href="#servicios">Servicios</a>
       <a href="#proceso">Proceso</a>
-      <a href="#tecnologia">Tecnología</a>
-      <a href="#proyectos">Proyectos</a>
-      <a href="#comunidad">Estudio</a>
     </nav>
-
     <a class="nav__cuenta" href="./cuenta/">Mi cuenta</a>
-    <a class="boton boton--chico nav__cta" href="#cotizar">Cotizar proyecto <span aria-hidden="true">→</span></a>
-
+    <a class="boton boton--chico nav__cta" href="#cotizar">Cotizar</a>
     <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu-movil" data-menu-boton>
       <span class="solo-lector">Menú</span><i></i><i></i>
     </button>
@@ -52,312 +52,254 @@
 
   <div class="menu-movil" id="menu-movil" hidden data-menu>
     <nav aria-label="Secciones">
-      <a href="#servicios"><small>01</small>Servicios</a>
-      <a href="#proceso"><small>02</small>Proceso</a>
-      <a href="#tecnologia"><small>03</small>Tecnología</a>
-      <a href="#proyectos"><small>04</small>Proyectos</a>
-      <a href="#comunidad"><small>05</small>Estudio</a>
-      <a href="#cotizar"><small>→</small>Cotizar proyecto</a>
-      <a href="./cuenta/"><small>MA</small>Mi cuenta</a>
+      <a href="#obra">Obra</a>
+      <a href="#escena">Escena 3D</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#cotizar">Cotizar</a>
+      <a href="./cuenta/">Mi cuenta</a>
     </nav>
-    <p class="mono">+52 656 573 6505 · project@roninstudio.com.mx</p>
+    <p>WhatsApp +52 656 573 6505</p>
   </div>
 
   <main id="contenido">
 
-    <!-- ───────────────────────────── Inicio ───────────────────────────── -->
-    <section class="inicio" id="inicio">
-      <div class="inicio__texto">
-        <p class="etiqueta revela">Estudio de diseño y manufactura <span class="punto"></span> Cd. Juárez, MX <span
-            class="punto"></span> Est. 2024</p>
-        <h1 class="inicio__titulo revela">El arte de crear espacios <em>únicos.</em></h1>
-        <p class="inicio__bajada revela">Cocinas, vestidores, baños y mobiliario a medida. Diseñados por un estudio,
-          calculados al milímetro y fabricados en nuestro propio taller.</p>
-        <div class="inicio__acciones revela">
-          <a class="boton" href="#cotizar">Cotizar mi proyecto <span aria-hidden="true">→</span></a>
-          <a class="enlace" href="#proceso">Ver cómo trabajamos</a>
-        </div>
+    <!-- ── Portada ─────────────────────────────────────────────────────
+         El logotipo de la plantilla, en vectores. Su círculo es una ventana:
+         al bajar crece hasta que la foto llena la pantalla. -->
+    <section class="portada" id="inicio" data-hero>
+      <div class="portada__escena">
+        <h1 class="solo-lector">Mono Atelier, estudio de diseño y taller en Ciudad Juárez</h1>
 
-        <dl class="inicio__ficha revela">
-          <div>
-            <dt>Diseño</dt>
-            <dd>Interiorismo / Cocinas / Vestidores / Baños</dd>
-          </div>
-          <div>
-            <dt>Tecnología</dt>
-            <dd>Modelo 3D / Realidad aumentada / Planos de fabricación</dd>
-          </div>
-        </dl>
-      </div>
-
-      <!-- Mientras llegan las fotos de obra, la portada es un alzado: lo que
-           de verdad hace el estudio antes de fabricar. Las figuras son el logo. -->
-      <figure class="inicio__lamina revela" aria-label="Alzado de una cocina con cotas en milímetros">
-        <svg viewBox="0 0 640 760" aria-hidden="true">
-          <rect width="640" height="760" fill="var(--arena)" />
-          <!-- figuras de la marca -->
-          <circle class="figura figura--circulo" cx="196" cy="246" r="138" fill="var(--mostaza)" />
-          <path class="figura figura--triangulo" d="M250 520 430 150 610 520z" fill="var(--lavanda)" />
-          <rect class="figura figura--barra" x="500" y="96" width="74" height="330" fill="var(--gris)" />
-
-          <!-- retícula editorial -->
-          <g class="reticula" stroke="var(--hueso)" stroke-width="1" opacity=".75">
-            <path d="M0 190H640M0 380H640M0 570H640M160 0V760M320 0V760M480 0V760" />
-            <g fill="var(--hueso)" stroke="none">
-              <circle cx="160" cy="190" r="3" />
-              <circle cx="320" cy="190" r="3" />
-              <circle cx="480" cy="190" r="3" />
-              <circle cx="160" cy="380" r="3" />
-              <circle cx="480" cy="380" r="3" />
-              <circle cx="320" cy="570" r="3" />
-            </g>
-          </g>
-
-          <!-- alzado a 0.17 px/mm: torre 600×2200, bases 600/1240/600 a 900, alacenas de 750 -->
-          <g class="alzado" fill="none" stroke="var(--tinta)" stroke-width="1.25" stroke-linejoin="miter">
-            <path d="M40 650H600" />
-            <!-- torre -->
-            <rect x="60" y="276" width="102" height="357" />
-            <path d="M60 633V650M162 633V650M60 470H162M60 404H162M60 344H162" />
-            <!-- bases -->
-            <rect x="162" y="497" width="414.8" height="136" />
-            <path d="M162 633V650M576.8 633V650M264 497V633M474.8 497V633M369.4 497V633" />
-            <path d="M162 542H264M162 587H264" />
-            <!-- cubierta con vuelo -->
-            <rect x="162" y="490" width="418.2" height="7" fill="var(--tinta)" />
-            <!-- alacenas -->
-            <rect x="162" y="276" width="414.8" height="127.5" />
-            <path d="M264 276V403.5M369.4 276V403.5M474.8 276V403.5" />
-            <!-- tarja y monomando -->
-            <path d="M340 490v-26c0-12 22-12 22 0v4" />
-          </g>
-
-          <!-- cotas -->
-          <g class="cotas" stroke="var(--tinta)" stroke-width=".75" fill="none">
-            <path d="M60 690H576.8M60 684V696M162 684V696M264 684V696M474.8 684V696M576.8 684V696" />
-            <path d="M608 497V650M602 497H614M602 650H614" />
-            <path d="M34 276V650M28 276H40M28 650H40" />
-          </g>
-          <g class="cotas-texto" fill="var(--tinta)" font-family="'DM Mono', ui-monospace, monospace" font-size="10"
-            text-anchor="middle">
-            <text x="111" y="710">600</text>
-            <text x="213" y="710">600</text>
-            <text x="369" y="710">1240</text>
-            <text x="526" y="710">600</text>
-            <text x="626" y="573.5" transform="rotate(-90 626 573.5)">900</text>
-            <text x="24" y="463" transform="rotate(-90 24 463)">2200</text>
-          </g>
-          <g fill="var(--tinta)" font-family="'DM Mono', ui-monospace, monospace" font-size="10"
-            letter-spacing=".12em">
-            <text x="40" y="52">FIG. 01 — ALZADO · MURO A</text>
-            <text x="600" y="52" text-anchor="end">ESC. 1:20 · MM</text>
-            <text x="40" y="738">COCINA 3040 · GOLA · CUBIERTA 19</text>
-          </g>
-        </svg>
-        <figcaption class="mono">Cada proyecto se dibuja completo antes de cortar la primera pieza.</figcaption>
-      </figure>
-    </section>
-
-    <!-- ───────────────────────────── Cinta ────────────────────────────── -->
-    <div class="cinta" aria-hidden="true">
-      <div class="cinta__pista">
-        <span>Cocinas</span><i></i><span>Closets y vestidores</span><i></i><span>Baños</span><i></i><span>Interiorismo</span><i></i><span>Mobiliario
-          a medida</span><i></i>
-        <span>Cocinas</span><i></i><span>Closets y vestidores</span><i></i><span>Baños</span><i></i><span>Interiorismo</span><i></i><span>Mobiliario
-          a medida</span><i></i>
-      </div>
-    </div>
-
-    <!-- ─────────────────────────── Manifiesto ─────────────────────────── -->
-    <section class="bloque manifiesto" id="manifiesto">
-      <p class="etiqueta revela"><span class="num">00</span> Manifiesto</p>
-      <p class="manifiesto__frase revela">No somos una carpintería que también diseña. Somos un estudio de diseño que
-        <em>fabrica lo que dibuja.</em></p>
-
-      <div class="tercios">
-        <article class="revela">
-          <h3>Diseño primero</h3>
-          <p>Cada proyecto empieza en el restirador, no en la sierra. Proporción, luz y material se deciden antes de
-            cortar la primera pieza.</p>
-        </article>
-        <article class="revela">
-          <h3>Tecnología propia</h3>
-          <p>Nuestro motor paramétrico convierte tu idea en un modelo 3D con medidas reales, lista de corte y manual
-            de ensamble. Nada se mide a ojo.</p>
-        </article>
-        <article class="revela">
-          <h3>Manufactura honesta</h3>
-          <p>El tablero carga el peso; el tornillo sólo alinea. Construimos con la misma regla en cada mueble, se vea
-            o no se vea.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ──────────────────────────── Servicios ─────────────────────────── -->
-    <section class="bloque servicios" id="servicios">
-      <header class="bloque__cabeza">
-        <p class="etiqueta revela"><span class="num">01</span> Servicios</p>
-        <h2 class="revela">Cuatro oficios,<br />un solo criterio.</h2>
-      </header>
-
-      <ol class="indice">
-        <li class="indice__fila revela">
-          <span class="indice__num mono">01</span>
-          <h3>Cocinas</h3>
-          <p>Integrales a medida. Sistemas de gola o jaladera, cubiertas, torres de horno e iluminación LED integrada
-            al mueble.</p>
-          <ul class="mono">
-            <li>Lineales, en L y en U</li>
-            <li>Alto brillo, laca, madera</li>
-          </ul>
-        </li>
-        <li class="indice__fila revela">
-          <span class="indice__num mono">02</span>
-          <h3>Closets y vestidores</h3>
-          <p>De piso a plafón. Colgado doble, cajoneras con vitrina, zapateras e iluminación bajo cada entrepaño.</p>
-          <ul class="mono">
-            <li>Abiertos o con puertas</li>
-            <li>Esquinas resueltas</li>
-          </ul>
-        </li>
-        <li class="indice__fila revela">
-          <span class="indice__num mono">03</span>
-          <h3>Baños</h3>
-          <p>Muebles de lavabo, lunas y almacenamiento pensados para el uso de todos los días.</p>
-          <ul class="mono">
-            <li>Flotados o a piso</li>
-            <li>Cubiertas de piedra</li>
-          </ul>
-        </li>
-        <li class="indice__fila revela">
-          <span class="indice__num mono">04</span>
-          <h3>Interiorismo y mobiliario</h3>
-          <p>Diseño de interiores y piezas especiales: libreros, centros de entretenimiento, escritorios y muebles
-            únicos.</p>
-          <ul class="mono">
-            <li>Proyecto completo</li>
-            <li>Pieza por encargo</li>
-          </ul>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ───────────────────────────── Proceso ──────────────────────────── -->
-    <section class="bloque proceso oscuro" id="proceso">
-      <header class="bloque__cabeza">
-        <p class="etiqueta revela"><span class="num">02</span> Proceso</p>
-        <h2 class="revela">De tu referencia a tu casa,<br />sin perder nada en el camino.</h2>
-      </header>
-
-      <ol class="pasos">
-        <li class="revela">
-          <span class="mono">01</span>
-          <h3>Referencia</h3>
-          <p>Tráenos lo que te inspira: una foto, un tablero o una imagen hecha con IA. La leemos pieza por pieza y te
-            decimos qué se fabrica tal cual y qué conviene resolver distinto.</p>
-        </li>
-        <li class="revela">
-          <span class="mono">02</span>
-          <h3>Medidas y ficha</h3>
-          <p>Confirmamos medidas en tu espacio y dejamos por escrito qué se va a construir: módulos, materiales y
-            acabados.</p>
-        </li>
-        <li class="revela">
-          <span class="mono">03</span>
-          <h3>Modelo 3D y realidad aumentada</h3>
-          <p>Recibes tu diseño en 3D y lo ves a escala real, en tu espacio y desde tu teléfono, antes de aprobar
-            nada.</p>
-        </li>
-        <li class="revela">
-          <span class="mono">04</span>
-          <h3>Cotización y contrato</h3>
-          <p>Precio desglosado en pesos, sin letras chicas. 50% de anticipo para iniciar y factura electrónica en cada
-            pago.</p>
-        </li>
-        <li class="revela">
-          <span class="mono">05</span>
-          <h3>Fabricación e instalación</h3>
-          <p>Cortamos con lista optimizada y armamos con el manual propio de tu proyecto. Tiempo de entrega de
-            referencia: 25 días a partir de la orden.</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ──────────────────────────── Tecnología ────────────────────────── -->
-    <section class="bloque tecnologia" id="tecnologia">
-      <div class="tecnologia__texto">
-        <p class="etiqueta revela"><span class="num">03</span> Tecnología</p>
-        <h2 class="revela">Míralo antes<br />de que exista.</h2>
-        <p class="revela">Este modelo lo generó nuestro motor de diseño. Cada panel tiene su medida real, y de aquí
-          mismo salen la lista de corte, los herrajes y el manual de ensamble. Gíralo.</p>
-        <ul class="datos revela">
-          <li><span class="mono">A</span>Escala real, en milímetros</li>
-          <li><span class="mono">B</span>Realidad aumentada en iOS y Android</li>
-          <li><span class="mono">C</span>Planos por pieza para el taller</li>
-        </ul>
-      </div>
-      <div class="tecnologia__visor revela" data-visor>
-        <div class="visor__espera">
-          <svg viewBox="0 0 92 40" aria-hidden="true">
-            <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
-            <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
-            <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+        <div class="logo" data-logo>
+          <svg class="logo__capa" viewBox="0 0 2220 1306" aria-hidden="true">
+            <polygon data-figura=".55" points="1199,55 1537,586 860,586" fill="#7D88B4" />
+            <rect data-figura="-.35" x="1340" y="649" width="188" height="655" fill="#E4E4E4" />
           </svg>
-          <button class="boton boton--linea" type="button" data-visor-boton>Cargar modelo 3D <span
-              aria-hidden="true">→</span></button>
         </div>
-        <p class="visor__pie mono" data-visor-pie>Cocina verde sage · roble natural y laca mate</p>
+
+        <div class="portada__foto" data-ventana>
+          <picture>
+            <source media="(max-width: 860px)" srcset="./proyectos/bar-1600.webp" />
+            <img src="./proyectos/bar-2400.webp" width="2400" height="3076" fetchpriority="high"
+              alt="Bar residencial con contrabarra de madera iluminada y barra de piedra blanca en cascada" />
+          </picture>
+          <i data-tinte></i>
+        </div>
+
+        <div class="logo logo--letras">
+          <svg class="logo__capa" viewBox="0 0 2220 1306" aria-hidden="true" fill="#0C0431">
+            <path data-letra="1.25" d="M103 615C104 594 105 576 106 562 106 548 107 534 107 522 107 510 107 496 107 481V178C107 163 107 150 107 138 107 126 106 112 106 98 105 83 104 66 103 45H145L389 574 623 45H663C662 66 661 83 660 98 659 112 659 126 659 138 658 150 658 163 658 178V481C658 496 658 510 659 522 659 534 659 548 660 562 661 576 662 594 663 615H613C615 594 616 576 617 562 617 548 618 534 618 522 618 510 618 496 618 481V79L376 630H368L116 81V481C116 496 117 510 117 522 117 534 117 548 118 562 118 576 119 594 121 615H103Z" />
+            <path data-letra="0.8" d="M887 630C843 630 802 622 765 607 727 591 695 570 667 543 639 516 618 484 602 448 587 412 579 372 579 330 579 288 587 248 602 212 618 176 639 144 667 117 695 90 727 69 765 53 802 38 843 31 887 31 932 31 972 38 1010 53 1047 69 1079 90 1107 117 1135 144 1157 176 1172 212 1188 248 1195 288 1195 330 1195 372 1188 412 1172 448 1157 484 1135 516 1107 543 1079 570 1047 591 1010 607 972 622 932 630 887 630M887 621C927 621 963 613 995 597 1027 581 1055 559 1078 532 1101 504 1119 473 1131 438 1143 404 1150 368 1150 330 1150 293 1143 256 1131 222 1119 187 1101 156 1078 128 1055 101 1027 79 995 63 963 47 927 39 887 39 847 39 811 47 779 63 747 79 720 101 697 128 674 156 656 187 643 222 631 256 625 293 625 330 625 368 631 404 643 438 656 473 674 504 697 532 720 559 747 581 779 597 811 613 847 621 887 621Z" />
+            <path data-letra="1.05" d="M1575 168V471C1575 486 1575 499 1575 512 1575 524 1575 537 1576 552 1576 566 1577 584 1579 605H1536L1181 62V471C1181 486 1181 499 1181 512 1182 524 1182 537 1183 552 1183 566 1184 584 1185 605H1168C1170 584 1171 566 1171 552 1171 537 1172 524 1172 512 1172 499 1172 486 1172 471V168C1172 153 1172 140 1172 128 1172 116 1171 102 1171 88 1171 73 1170 56 1168 35H1211L1566 578V168C1566 153 1566 140 1566 128 1565 116 1565 102 1565 88 1564 73 1563 56 1562 35H1579C1577 56 1576 73 1576 88 1575 102 1575 116 1575 128 1575 140 1575 153 1575 168Z" />
+            <path data-letra="0.65" d="M1859 619C1815 619 1774 612 1736 597 1699 581 1666 560 1639 533 1611 506 1590 474 1574 438 1559 402 1551 362 1551 320 1551 278 1559 238 1574 202 1590 166 1611 134 1639 107 1666 80 1699 59 1736 43 1774 28 1815 21 1859 21 1903 21 1944 28 1981 43 2019 59 2051 80 2079 107 2107 134 2128 166 2144 202 2159 238 2167 278 2167 320 2167 362 2159 402 2144 438 2128 474 2107 506 2079 533 2051 560 2019 581 1981 597 1944 612 1903 619 1859 619M1859 611C1898 611 1934 603 1967 587 1999 571 2027 549 2050 522 2073 494 2090 463 2103 428 2115 394 2121 358 2121 320 2121 282 2115 246 2103 212 2090 177 2073 146 2050 118 2027 91 1999 69 1967 53 1934 37 1898 29 1859 29 1819 29 1783 37 1751 53 1719 69 1691 91 1668 118 1645 146 1627 177 1615 212 1603 246 1597 282 1597 320 1597 358 1603 394 1615 428 1627 463 1645 494 1668 522 1691 549 1719 571 1751 587 1783 603 1819 611 1859 611Z" />
+            <path data-letra="1.4" d="M380 1182C384 1197 388 1209 392 1218 395 1228 400 1239 407 1253H352C351 1238 350 1226 347 1217 345 1208 342 1197 338 1182L299 1045H108L68 1184C65 1198 61 1209 58 1217 55 1226 53 1238 52 1253H35C42 1238 47 1226 50 1218 52 1209 55 1198 59 1185L193 721C195 711 194 701 191 690H240L380 1182M110 1037H297L204 714 110 1037Z" />
+            <path data-letra="0.95" d="M777 690 751 719C721 711 692 705 666 703 639 700 619 699 605 699H598V1120C598 1135 598 1148 599 1161 599 1173 599 1186 600 1200 600 1214 601 1232 602 1253H554C555 1232 556 1214 557 1200 557 1186 558 1173 558 1161 558 1148 558 1135 558 1120V699H550C537 699 517 700 491 703 464 705 435 711 405 719L380 690H777Z" />
+            <path data-letra="1.15" d="M763 690H1065L1040 719C1019 714 998 709 976 707 954 704 934 702 916 701 898 699 884 699 875 699H809V949H859C878 949 898 949 919 948 940 947 967 945 999 942V964C967 961 940 959 919 958 898 958 878 957 859 957H809V1243H898C931 1243 963 1242 991 1240 1020 1238 1052 1232 1086 1224L1070 1253H763C765 1232 766 1214 767 1200 768 1186 768 1173 769 1161 769 1148 769 1135 769 1120V822C769 807 769 794 769 782 768 770 768 757 767 743 766 728 765 711 763 690Z" />
+            <path data-letra="0.7" d="M1081 690H1129C1129 711 1128 728 1127 743 1126 757 1126 770 1126 782 1125 794 1125 807 1125 822V1243H1189C1223 1243 1254 1242 1283 1240 1312 1238 1344 1232 1378 1224L1361 1253H1080C1081 1232 1083 1214 1083 1200 1084 1186 1085 1173 1085 1161 1085 1148 1085 1135 1085 1120V822C1085 807 1085 794 1085 782 1085 770 1084 757 1084 743 1083 728 1082 711 1081 690Z" />
+            <path data-letra="1.3" d="M1379 690H1427C1426 711 1426 728 1425 743 1424 757 1424 770 1424 782 1423 794 1423 807 1423 822V1120C1423 1135 1423 1148 1424 1161 1424 1173 1424 1186 1425 1200 1426 1214 1426 1232 1427 1253H1379C1380 1232 1381 1214 1382 1200 1382 1186 1383 1173 1383 1161 1383 1148 1383 1135 1383 1120V822C1383 807 1383 794 1383 782 1383 770 1382 757 1382 743 1381 728 1380 711 1379 690Z" />
+            <path data-letra="0.85" d="M1449 690H1751L1725 719C1705 714 1684 709 1662 707 1640 704 1620 702 1602 701 1584 699 1570 699 1561 699H1495V949H1545C1564 949 1583 949 1605 948 1626 947 1653 945 1685 942V964C1653 961 1626 959 1605 958 1583 958 1564 957 1545 957H1495V1243H1583C1617 1243 1648 1242 1677 1240 1706 1238 1738 1232 1772 1224L1756 1253H1449C1451 1232 1452 1214 1453 1200 1454 1186 1454 1173 1454 1161 1455 1148 1455 1135 1455 1120V822C1455 807 1455 794 1454 782 1454 770 1454 757 1453 743 1452 728 1451 711 1449 690Z" />
+            <path data-letra="1.1" d="M2048 1117C2061 1150 2073 1176 2085 1195 2097 1213 2111 1226 2127 1233 2143 1241 2162 1244 2184 1244V1253C2150 1253 2121 1248 2100 1239 2078 1230 2060 1216 2046 1197 2032 1178 2020 1153 2009 1123 1996 1087 1981 1059 1964 1040 1948 1022 1930 1009 1909 1002 1889 996 1866 993 1841 993H1810V1120C1810 1135 1810 1148 1810 1161 1810 1173 1811 1186 1811 1200 1812 1214 1813 1232 1814 1253H1765C1767 1232 1768 1214 1768 1200 1769 1186 1769 1173 1769 1161 1770 1148 1770 1135 1770 1120V822C1770 807 1770 794 1769 782 1769 770 1769 757 1768 743 1768 728 1767 711 1765 690H1869C1899 690 1928 693 1955 697 1981 701 2005 709 2025 721 2046 732 2062 747 2074 767 2086 786 2092 811 2092 841 2092 877 2084 905 2068 925 2052 946 2030 962 2004 972 1977 982 1947 988 1914 991 1941 997 1967 1009 1990 1027 2013 1046 2033 1076 2048 1117M1810 983H1869C1892 983 1914 981 1935 977 1957 973 1976 965 1993 955 2010 944 2024 930 2034 912 2044 893 2049 870 2049 841 2049 813 2044 789 2034 771 2024 752 2010 738 1993 727 1976 717 1957 709 1935 705 1914 701 1892 699 1869 699H1810V983Z" />
+          </svg>
+        </div>
+
+        <div class="portada__pie" data-portada-pie>
+          <p>Estudio de diseño y taller en Ciudad Juárez. Dibujamos y fabricamos cocinas, vestidores, baños y
+            mobiliario a medida.</p>
+          <a class="boton" href="#cotizar">Cotizar mi proyecto</a>
+        </div>
+
+        <p class="portada__leyenda" data-leyenda>Este bar salió de nuestro taller.</p>
       </div>
     </section>
 
-    <!-- ──────────────────────────── Proyectos ─────────────────────────── -->
-    <section class="bloque proyectos" id="proyectos">
-      <header class="bloque__cabeza bloque__cabeza--fila">
-        <div>
-          <p class="etiqueta revela"><span class="num">04</span> Proyectos</p>
-          <h2 class="revela">Obra reciente.</h2>
-        </div>
-        <p class="revela">Estamos fotografiando nuestros proyectos más recientes. Mientras tanto, pídenos el
-          portafolio completo al cotizar.</p>
-      </header>
+    <!-- ── Materia: las figuras vuelven, cada una con un material ─────── -->
+    <section class="materia" id="estudio">
+      <h2 class="materia__titulo">Un estudio de diseño con su propio taller.</h2>
 
-      <!-- Para publicar un proyecto: reemplaza el <div class="mosaico__arte"> por
-           <img src="./proyectos/<archivo>.webp" alt="…" loading="lazy"> y su pie. -->
-      <div class="mosaico">
-        <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="a"></div>
-          <figcaption><span>Cocina</span><span class="mono">Próximamente</span></figcaption>
-        </figure>
-        <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="b"></div>
-          <figcaption><span>Vestidor</span><span class="mono">Próximamente</span></figcaption>
-        </figure>
-        <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="c"></div>
-          <figcaption><span>Baño</span><span class="mono">Próximamente</span></figcaption>
-        </figure>
-        <figure class="mosaico__pieza revela">
-          <div class="mosaico__arte" data-arte="d"></div>
-          <figcaption><span>Mueble a medida</span><span class="mono">Próximamente</span></figcaption>
-        </figure>
+      <div class="materia__bloque materia__bloque--circulo">
+        <i class="plano plano--barra" data-vel="-.22"></i>
+        <div class="ventana ventana--circulo" data-vel=".07">
+          <img src="./proyectos/detalle-tela.webp" width="1000" height="1000" loading="lazy" data-dentro alt="Respaldo curvo de una silla tapizada en gris, con patas de madera" />
+        </div>
+        <div class="materia__texto" data-vel="-.05">
+          <h3>Primero el dibujo</h3>
+          <p>Proporción, luz y material se deciden antes de cortar la primera pieza. Lo ves en 3D y lo apruebas tú.</p>
+        </div>
+      </div>
+
+      <div class="materia__bloque materia__bloque--barra">
+        <i class="plano plano--circulo" data-vel="-.3"></i>
+        <div class="ventana ventana--barra" data-vel=".1">
+          <img src="./proyectos/detalle-lambrin.webp" width="1100" height="800" loading="lazy" data-dentro alt="Lambrín de madera con una repisa y luz cálida por debajo" />
+        </div>
+        <div class="materia__texto" data-vel="-.05">
+          <h3>Medidas que cuadran</h3>
+          <p>Tu proyecto se convierte en planos por pieza, lista de corte y manual de armado. En el taller nadie
+            improvisa.</p>
+        </div>
+      </div>
+
+      <div class="materia__bloque materia__bloque--triangulo">
+        <i class="plano plano--triangulo" data-vel="-.18"></i>
+        <div class="ventana ventana--triangulo" data-vel=".08">
+          <img src="./proyectos/detalle-piedra.webp" width="1400" height="940" loading="lazy" data-dentro alt="Cubierta de piedra negra con una veta blanca" />
+        </div>
+        <div class="materia__texto" data-vel="-.05">
+          <h3>Construido para durar</h3>
+          <p>El peso lo carga el tablero, nunca el tornillo. Armamos igual lo que se ve y lo que no.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ───────────────────────────── Cotizar ──────────────────────────── -->
-    <section class="bloque cotizar" id="cotizar">
+    <!-- ── Obra: acordeón de cinco ─────────────────────────────────────
+         Las fotos salen de docs/Fotos trabajos/ con proyectos/revelar.py -->
+    <section class="obra" id="obra">
+      <h2>Cinco trabajos recientes</h2>
+      <div class="acordeon" data-acordeon>
+        <article class="hoja es-abierta">
+          <button class="hoja__abrir" type="button" aria-expanded="true" aria-controls="hoja-bar">
+            <img src="./proyectos/bar-1600.webp" srcset="./proyectos/bar-800.webp 800w, ./proyectos/bar-1600.webp 1600w"
+              sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="2051" loading="lazy" decoding="async"
+              style="object-position: 50% 45%" alt="Bar en madera con repisas iluminadas y barra de piedra blanca en cascada" />
+            <span class="hoja__titulo">Bar en casa</span>
+          </button>
+          <div class="hoja__detalle" id="hoja-bar">
+            <p>Barra de piedra clara en cascada, contrabarra de madera con repisas iluminadas y lambrín negro.</p>
+            <a href="#cotizar" data-tipo="mueble">Quiero algo así</a>
+          </div>
+        </article>
+        <article class="hoja">
+          <button class="hoja__abrir" type="button" aria-expanded="false" aria-controls="hoja-cocina">
+            <img src="./proyectos/cocina-1600.webp" srcset="./proyectos/cocina-800.webp 800w, ./proyectos/cocina-1600.webp 1600w"
+              sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="1991" loading="lazy" decoding="async"
+              style="object-position: 50% 40%" alt="Cocina blanca con isla de piedra en cascada y luz LED bajo los muebles" />
+            <span class="hoja__titulo">Cocina con isla</span>
+          </button>
+          <div class="hoja__detalle" id="hoja-cocina">
+            <p>Muebles blancos sin jaladera, isla de piedra y luz debajo de cada tramo.</p>
+            <a href="#cotizar" data-tipo="cocina">Quiero algo así</a>
+          </div>
+        </article>
+        <article class="hoja">
+          <button class="hoja__abrir" type="button" aria-expanded="false" aria-controls="hoja-comedor-marmol">
+            <img src="./proyectos/comedor-marmol-1600.webp" srcset="./proyectos/comedor-marmol-800.webp 800w, ./proyectos/comedor-marmol-1600.webp 1600w"
+              sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="1991" loading="lazy" decoding="async"
+              style="object-position: 50% 40%" alt="Mesa de comedor con cubierta de piedra clara, base de madera y sillas grises" />
+            <span class="hoja__titulo">Comedor en piedra clara</span>
+          </button>
+          <div class="hoja__detalle" id="hoja-comedor-marmol">
+            <p>Mesa con cubierta de piedra veteada y base de madera, con sillas tapizadas.</p>
+            <a href="#cotizar" data-tipo="mueble">Quiero algo así</a>
+          </div>
+        </article>
+        <article class="hoja">
+          <button class="hoja__abrir" type="button" aria-expanded="false" aria-controls="hoja-sala-corporativa">
+            <img src="./proyectos/sala-corporativa-1600.webp" srcset="./proyectos/sala-corporativa-800.webp 800w, ./proyectos/sala-corporativa-1600.webp 1600w"
+              sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="1000" loading="lazy" decoding="async"
+              style="object-position: 50% 50%" alt="Sala de descanso de oficina con muro de lambrín, barra y mesas altas" />
+            <span class="hoja__titulo">Sala de descanso</span>
+          </button>
+          <div class="hoja__detalle" id="hoja-sala-corporativa">
+            <p>Muro de lambrín a doble altura, barra corrida y mesas altas para una oficina.</p>
+            <a href="#cotizar" data-tipo="interiorismo">Quiero algo así</a>
+          </div>
+        </article>
+        <article class="hoja">
+          <button class="hoja__abrir" type="button" aria-expanded="false" aria-controls="hoja-sala-juntas">
+            <img src="./proyectos/sala-juntas-1600.webp" srcset="./proyectos/sala-juntas-800.webp 800w, ./proyectos/sala-juntas-1600.webp 1600w"
+              sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="1991" loading="lazy" decoding="async"
+              style="object-position: 50% 50%" alt="Sala de juntas con mesa larga de madera y muro de lambrín iluminado" />
+            <span class="hoja__titulo">Sala de juntas</span>
+          </button>
+          <div class="hoja__detalle" id="hoja-sala-juntas">
+            <p>Mesa larga y muro de lambrín con luz cálida detrás de la pantalla.</p>
+            <a href="#cotizar" data-tipo="interiorismo">Quiero algo así</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── Escena 3D ───────────────────────────────────────────────── -->
+    <section class="escena" id="escena">
+      <div class="escena__cabeza">
+        <h2>Date una vuelta por el bar</h2>
+        <p>Es el proyecto de la portada, recreado en 3D. Gíralo, ábrele las puertas y cámbiale los acabados. Con el
+          teléfono puedes ponerlo en tu propia sala.</p>
+      </div>
+
+      <div class="visor" data-visor data-modo="modelo">
+        <div class="visor__marco" data-marco tabindex="0" role="application"
+          aria-label="Escena 3D del bar. Arrastra, o usa las flechas izquierda y derecha, para girarla.">
+          <img class="visor__poster" src="./escena/cuadros/16.webp" width="1440" height="900" loading="lazy" data-poster
+            alt="Render del bar: barra de piedra blanca en cascada, contrabarra de madera iluminada y muro de lambrín negro" />
+          <canvas data-lienzo-render hidden></canvas>
+          <p class="visor__aviso" data-aviso role="status">Arrastra para girar</p>
+        </div>
+
+        <div class="visor__mandos">
+          <div class="mando" role="group" aria-label="Cómo se ve">
+            <button type="button" data-modo-boton="modelo" aria-pressed="true">Interactivo</button>
+            <button type="button" data-modo-boton="render" aria-pressed="false">Hiperrealista</button>
+          </div>
+          <div class="visor__ajustes" data-ajustes>
+            <button class="boton boton--linea" type="button" data-puertas aria-pressed="false">Abrir puertas</button>
+            <fieldset class="muestras" data-muestras="madera">
+              <legend>Madera</legend>
+              <label><input type="radio" name="madera" value="ambar" checked /><i style="--m:#9a5a2c"></i><span>Ámbar</span></label>
+              <label><input type="radio" name="madera" value="nogal" /><i style="--m:#4b2f20"></i><span>Nogal</span></label>
+              <label><input type="radio" name="madera" value="ebano" /><i style="--m:#1d1816"></i><span>Ébano</span></label>
+            </fieldset>
+            <fieldset class="muestras" data-muestras="piedra">
+              <legend>Piedra</legend>
+              <label><input type="radio" name="piedra" value="blanca" checked /><i style="--m:#eceae6"></i><span>Blanca</span></label>
+              <label><input type="radio" name="piedra" value="negra" /><i style="--m:#1b1b1e"></i><span>Negra</span></label>
+            </fieldset>
+          </div>
+          <button class="boton boton--mostaza" type="button" data-ar>Verlo en mi espacio</button>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="dialogo-ar" data-dialogo-ar aria-labelledby="t-ar">
+      <h2 id="t-ar">Ábrelo en tu teléfono</h2>
+      <div class="dialogo-ar__qr" data-qr></div>
+      <p>Escanea el código con la cámara. El bar aparece en tu sala a tamaño real.</p>
+      <button class="boton boton--linea" type="button" data-cerrar-ar>Cerrar</button>
+    </dialog>
+
+    <!-- ── Servicios ───────────────────────────────────────────────── -->
+    <section class="servicios" id="servicios">
+      <h2>Qué hacemos</h2>
+      <ul>
+        <li><a href="#cotizar" data-tipo="cocina"><b>Cocinas</b><span>Lineales, en L o con isla. Cubiertas, torres de horno y luz integrada al mueble.</span></a></li>
+        <li><a href="#cotizar" data-tipo="closet"><b>Closets y vestidores</b><span>De piso a plafón, abiertos o con puertas, con las esquinas resueltas.</span></a></li>
+        <li><a href="#cotizar" data-tipo="bano"><b>Baños</b><span>Muebles de lavabo, espejos y guardado para el uso de todos los días.</span></a></li>
+        <li><a href="#cotizar" data-tipo="mueble"><b>Mobiliario</b><span>Comedores, bares, recepciones, libreros y piezas únicas.</span></a></li>
+        <li><a href="#cotizar" data-tipo="interiorismo"><b>Interiorismo</b><span>El espacio completo: casas, oficinas y consultorios.</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ── Proceso ─────────────────────────────────────────────────── -->
+    <section class="proceso" id="proceso">
+      <h2>De tu idea a tu casa</h2>
+      <ol>
+        <li><h3>Nos cuentas</h3><p>Traes una foto, un tablero o una imagen hecha con IA. Te decimos qué se fabrica tal cual y qué conviene resolver distinto.</p></li>
+        <li><h3>Medimos</h3><p>Confirmamos medidas en tu espacio y dejamos por escrito módulos, materiales y acabados.</p></li>
+        <li><h3>Lo ves en 3D</h3><p>Recibes tu diseño para girarlo y ponerlo a tamaño real en tu espacio antes de aprobar.</p></li>
+        <li><h3>Firmamos</h3><p>Precio desglosado en pesos. Arranca con 50% de anticipo y cada pago lleva su factura.</p></li>
+        <li><h3>Fabricamos e instalamos</h3><p>Tiempo de entrega de referencia: 25 días a partir de la orden.</p></li>
+      </ol>
+    </section>
+
+    <!-- ── Cotizar ─────────────────────────────────────────────────── -->
+    <section class="cotizar" id="cotizar">
       <div class="cotizar__texto">
-        <p class="etiqueta revela"><span class="num">05</span> Cotización</p>
-        <h2 class="revela">Cuéntanos<br />tu proyecto.</h2>
-        <p class="revela">Cuatro pasos, dos minutos. Sube tu foto de referencia —aunque sea hecha con IA— y un
-          diseñador del estudio la revisa antes de responderte.</p>
-        <ol class="sigue revela">
-          <li><span class="mono">1</span>Revisamos tu referencia y tus medidas.</li>
-          <li><span class="mono">2</span>Te contactamos por WhatsApp para afinar detalles.</li>
-          <li><span class="mono">3</span>Recibes tu cotización con modelo 3D.</li>
-        </ol>
+        <h2>Cuéntanos tu proyecto</h2>
+        <p>Son cuatro pasos. Sube tu foto de referencia, aunque sea hecha con IA, y un diseñador la revisa antes de
+          escribirte por WhatsApp.</p>
       </div>
-
-      <form class="solicitud revela" data-solicitud novalidate>
+      <form class="solicitud" data-solicitud novalidate>
         <div class="solicitud__avance" aria-hidden="true"><i data-avance></i></div>
         <p class="solicitud__paso mono" data-paso-texto>Paso 1 de 4</p>
 
@@ -479,103 +421,72 @@
         </fieldset>
 
         <div class="solicitud__pie">
-          <button class="enlace" type="button" data-atras hidden>← Atrás</button>
-          <button class="boton" type="button" data-siguiente>Continuar <span aria-hidden="true">→</span></button>
-          <button class="boton" type="submit" data-enviar hidden>Enviar solicitud <span
-              aria-hidden="true">→</span></button>
+          <button class="enlace" type="button" data-atras hidden>Atrás</button>
+          <button class="boton" type="button" data-siguiente>Continuar</button>
+          <button class="boton" type="submit" data-enviar hidden>Enviar solicitud</button>
         </div>
 
         <!-- Resultado -->
         <div class="solicitud__fin" data-fin hidden tabindex="-1">
-          <svg viewBox="0 0 92 40" aria-hidden="true">
-            <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
-            <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
-            <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
-          </svg>
+          <svg viewBox="0 0 92 40" aria-hidden="true"><use href="#figuras" /></svg>
           <h3 data-fin-titulo></h3>
           <p data-fin-texto></p>
           <p class="solicitud__fin-estimado" data-fin-estimado hidden></p>
           <p class="mono" data-fin-folio></p>
           <p class="solicitud__fin-cuenta" data-fin-cuenta hidden></p>
-          <a class="boton" data-fin-whatsapp target="_blank" rel="noopener">Continuar por WhatsApp <span
-              aria-hidden="true">→</span></a>
+          <a class="boton" data-fin-whatsapp target="_blank" rel="noopener">Continuar por WhatsApp</a>
         </div>
       </form>
     </section>
 
-    <!-- ───────────────────────────── Miembros ─────────────────────────── -->
-    <section class="bloque miembros oscuro" id="miembros">
-      <div>
-        <p class="etiqueta revela"><span class="num">06</span> Miembros</p>
-        <h2 class="revela">Tu proyecto,<br />siempre a la vista.</h2>
-      </div>
-      <div class="miembros__texto">
-        <p class="revela">Crea tu cuenta y sigue todo desde un solo lugar: en qué van tus solicitudes, el avance de
-          tu proyecto fase por fase, tu cotización y tu diseño en 3D.</p>
-        <ul class="datos revela">
-          <li><span class="mono">A</span>Tus solicitudes y su estimado, siempre a la mano</li>
-          <li><span class="mono">B</span>El avance de tu proyecto, de la cotización a la entrega</li>
-          <li><span class="mono">C</span>Beneficios y preventas para miembros <span class="chapa">Próximamente</span></li>
-        </ul>
-        <div class="miembros__acciones revela">
-          <a class="boton boton--claro" href="./cuenta/?modo=crear">Crear mi cuenta <span aria-hidden="true">→</span></a>
+    <!-- ── Cuenta y estudio ────────────────────────────────────────── -->
+    <section class="campos-color">
+      <div class="campo-color campo-color--lavanda" id="miembros">
+        <h2>Sigue tu proyecto desde tu cuenta</h2>
+        <p>En qué va tu solicitud, el avance de tu proyecto, tu cotización y tu diseño en 3D. Los beneficios para
+          miembros llegan pronto.</p>
+        <div class="campo-color__acciones">
+          <a class="boton" href="./cuenta/?modo=crear">Crear mi cuenta</a>
           <a class="enlace" href="./cuenta/">Ya tengo cuenta</a>
         </div>
       </div>
-    </section>
-
-    <!-- ──────────────────────────── Comunidad ─────────────────────────── -->
-    <section class="bloque comunidad" id="comunidad">
-      <header class="bloque__cabeza">
-        <p class="etiqueta revela"><span class="num">07</span> Estudio abierto</p>
-        <h2 class="revela">Un punto de encuentro<br />para el diseño en Juárez.</h2>
-      </header>
-      <div class="comunidad__cuerpo">
-        <p class="comunidad__texto revela">Mono Atelier nació para unir a la comunidad a través del diseño. Queremos
-          que el estudio sea también un lugar de talleres, charlas y encuentros para quienes diseñan, construyen y
-          habitan la ciudad.</p>
-        <aside class="convocatoria revela">
-          <p class="mono">Convocatoria abierta</p>
-          <h3>Arquitectos y diseñadores de interiores</h3>
-          <p>Buscamos colaboradores para proyectos residenciales. Si diseñas y quieres ver tu trabajo fabricado con
-            este nivel de detalle, escríbenos con tu portafolio.</p>
-          <a class="enlace"
-            href="mailto:project@roninstudio.com.mx?subject=Colaboraci%C3%B3n%20%E2%80%94%20Mono%20Atelier">Enviar
-            portafolio →</a>
-        </aside>
+      <div class="campo-color campo-color--mostaza" id="comunidad">
+        <h2>Buscamos arquitectos e interioristas</h2>
+        <p>Queremos que el estudio sea un punto de encuentro para el diseño en Juárez, con talleres y charlas. Si
+          diseñas y quieres ver tu trabajo fabricado, mándanos tu portafolio.</p>
+        <div class="campo-color__acciones">
+          <a class="boton" href="mailto:project@roninstudio.com.mx?subject=Colaboraci%C3%B3n%20con%20Mono%20Atelier">Enviar portafolio</a>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ──────────────────────────────── Pie ─────────────────────────────── -->
-  <footer class="pie oscuro">
-    <p class="pie__marca" aria-hidden="true">Mono Atelier</p>
+  <footer class="pie">
+    <svg class="pie__logo" viewBox="0 0 2220 1306" role="img" aria-label="Mono Atelier">
+      <circle cx="484" cy="835" r="234" fill="#E1C34F" />
+      <polygon points="1199,55 1537,586 860,586" fill="#7D88B4" />
+      <rect x="1340" y="649" width="188" height="655" fill="#37305C" />
+      <path fill="#fff" d="M887 630C843 630 802 622 765 607 727 591 695 570 667 543 639 516 618 484 602 448 587 412 579 372 579 330 579 288 587 248 602 212 618 176 639 144 667 117 695 90 727 69 765 53 802 38 843 31 887 31 932 31 972 38 1010 53 1047 69 1079 90 1107 117 1135 144 1157 176 1172 212 1188 248 1195 288 1195 330 1195 372 1188 412 1172 448 1157 484 1135 516 1107 543 1079 570 1047 591 1010 607 972 622 932 630 887 630M887 621C927 621 963 613 995 597 1027 581 1055 559 1078 532 1101 504 1119 473 1131 438 1143 404 1150 368 1150 330 1150 293 1143 256 1131 222 1119 187 1101 156 1078 128 1055 101 1027 79 995 63 963 47 927 39 887 39 847 39 811 47 779 63 747 79 720 101 697 128 674 156 656 187 643 222 631 256 625 293 625 330 625 368 631 404 643 438 656 473 674 504 697 532 720 559 747 581 779 597 811 613 847 621 887 621Z M1575 168V471C1575 486 1575 499 1575 512 1575 524 1575 537 1576 552 1576 566 1577 584 1579 605H1536L1181 62V471C1181 486 1181 499 1181 512 1182 524 1182 537 1183 552 1183 566 1184 584 1185 605H1168C1170 584 1171 566 1171 552 1171 537 1172 524 1172 512 1172 499 1172 486 1172 471V168C1172 153 1172 140 1172 128 1172 116 1171 102 1171 88 1171 73 1170 56 1168 35H1211L1566 578V168C1566 153 1566 140 1566 128 1565 116 1565 102 1565 88 1564 73 1563 56 1562 35H1579C1577 56 1576 73 1576 88 1575 102 1575 116 1575 128 1575 140 1575 153 1575 168Z M103 615C104 594 105 576 106 562 106 548 107 534 107 522 107 510 107 496 107 481V178C107 163 107 150 107 138 107 126 106 112 106 98 105 83 104 66 103 45H145L389 574 623 45H663C662 66 661 83 660 98 659 112 659 126 659 138 658 150 658 163 658 178V481C658 496 658 510 659 522 659 534 659 548 660 562 661 576 662 594 663 615H613C615 594 616 576 617 562 617 548 618 534 618 522 618 510 618 496 618 481V79L376 630H368L116 81V481C116 496 117 510 117 522 117 534 117 548 118 562 118 576 119 594 121 615H103Z M1859 619C1815 619 1774 612 1736 597 1699 581 1666 560 1639 533 1611 506 1590 474 1574 438 1559 402 1551 362 1551 320 1551 278 1559 238 1574 202 1590 166 1611 134 1639 107 1666 80 1699 59 1736 43 1774 28 1815 21 1859 21 1903 21 1944 28 1981 43 2019 59 2051 80 2079 107 2107 134 2128 166 2144 202 2159 238 2167 278 2167 320 2167 362 2159 402 2144 438 2128 474 2107 506 2079 533 2051 560 2019 581 1981 597 1944 612 1903 619 1859 619M1859 611C1898 611 1934 603 1967 587 1999 571 2027 549 2050 522 2073 494 2090 463 2103 428 2115 394 2121 358 2121 320 2121 282 2115 246 2103 212 2090 177 2073 146 2050 118 2027 91 1999 69 1967 53 1934 37 1898 29 1859 29 1819 29 1783 37 1751 53 1719 69 1691 91 1668 118 1645 146 1627 177 1615 212 1603 246 1597 282 1597 320 1597 358 1603 394 1615 428 1627 463 1645 494 1668 522 1691 549 1719 571 1751 587 1783 603 1819 611 1859 611Z M380 1182C384 1197 388 1209 392 1218 395 1228 400 1239 407 1253H352C351 1238 350 1226 347 1217 345 1208 342 1197 338 1182L299 1045H108L68 1184C65 1198 61 1209 58 1217 55 1226 53 1238 52 1253H35C42 1238 47 1226 50 1218 52 1209 55 1198 59 1185L193 721C195 711 194 701 191 690H240L380 1182M110 1037H297L204 714 110 1037Z M777 690 751 719C721 711 692 705 666 703 639 700 619 699 605 699H598V1120C598 1135 598 1148 599 1161 599 1173 599 1186 600 1200 600 1214 601 1232 602 1253H554C555 1232 556 1214 557 1200 557 1186 558 1173 558 1161 558 1148 558 1135 558 1120V699H550C537 699 517 700 491 703 464 705 435 711 405 719L380 690H777Z M763 690H1065L1040 719C1019 714 998 709 976 707 954 704 934 702 916 701 898 699 884 699 875 699H809V949H859C878 949 898 949 919 948 940 947 967 945 999 942V964C967 961 940 959 919 958 898 958 878 957 859 957H809V1243H898C931 1243 963 1242 991 1240 1020 1238 1052 1232 1086 1224L1070 1253H763C765 1232 766 1214 767 1200 768 1186 768 1173 769 1161 769 1148 769 1135 769 1120V822C769 807 769 794 769 782 768 770 768 757 767 743 766 728 765 711 763 690Z M1081 690H1129C1129 711 1128 728 1127 743 1126 757 1126 770 1126 782 1125 794 1125 807 1125 822V1243H1189C1223 1243 1254 1242 1283 1240 1312 1238 1344 1232 1378 1224L1361 1253H1080C1081 1232 1083 1214 1083 1200 1084 1186 1085 1173 1085 1161 1085 1148 1085 1135 1085 1120V822C1085 807 1085 794 1085 782 1085 770 1084 757 1084 743 1083 728 1082 711 1081 690Z M1379 690H1427C1426 711 1426 728 1425 743 1424 757 1424 770 1424 782 1423 794 1423 807 1423 822V1120C1423 1135 1423 1148 1424 1161 1424 1173 1424 1186 1425 1200 1426 1214 1426 1232 1427 1253H1379C1380 1232 1381 1214 1382 1200 1382 1186 1383 1173 1383 1161 1383 1148 1383 1135 1383 1120V822C1383 807 1383 794 1383 782 1383 770 1382 757 1382 743 1381 728 1380 711 1379 690Z M1449 690H1751L1725 719C1705 714 1684 709 1662 707 1640 704 1620 702 1602 701 1584 699 1570 699 1561 699H1495V949H1545C1564 949 1583 949 1605 948 1626 947 1653 945 1685 942V964C1653 961 1626 959 1605 958 1583 958 1564 957 1545 957H1495V1243H1583C1617 1243 1648 1242 1677 1240 1706 1238 1738 1232 1772 1224L1756 1253H1449C1451 1232 1452 1214 1453 1200 1454 1186 1454 1173 1454 1161 1455 1148 1455 1135 1455 1120V822C1455 807 1455 794 1454 782 1454 770 1454 757 1453 743 1452 728 1451 711 1449 690Z M2048 1117C2061 1150 2073 1176 2085 1195 2097 1213 2111 1226 2127 1233 2143 1241 2162 1244 2184 1244V1253C2150 1253 2121 1248 2100 1239 2078 1230 2060 1216 2046 1197 2032 1178 2020 1153 2009 1123 1996 1087 1981 1059 1964 1040 1948 1022 1930 1009 1909 1002 1889 996 1866 993 1841 993H1810V1120C1810 1135 1810 1148 1810 1161 1810 1173 1811 1186 1811 1200 1812 1214 1813 1232 1814 1253H1765C1767 1232 1768 1214 1768 1200 1769 1186 1769 1173 1769 1161 1770 1148 1770 1135 1770 1120V822C1770 807 1770 794 1769 782 1769 770 1769 757 1768 743 1768 728 1767 711 1765 690H1869C1899 690 1928 693 1955 697 1981 701 2005 709 2025 721 2046 732 2062 747 2074 767 2086 786 2092 811 2092 841 2092 877 2084 905 2068 925 2052 946 2030 962 2004 972 1977 982 1947 988 1914 991 1941 997 1967 1009 1990 1027 2013 1046 2033 1076 2048 1117M1810 983H1869C1892 983 1914 981 1935 977 1957 973 1976 965 1993 955 2010 944 2024 930 2034 912 2044 893 2049 870 2049 841 2049 813 2044 789 2034 771 2024 752 2010 738 1993 727 1976 717 1957 709 1935 705 1914 701 1892 699 1869 699H1810V983Z" />
+    </svg>
     <div class="pie__columnas">
       <div>
-        <h4>Contacto</h4>
-        <a href="https://wa.me/526565736505" target="_blank" rel="noopener">+52 656 573 6505</a>
+        <a href="https://wa.me/526565736505" target="_blank" rel="noopener">WhatsApp +52 656 573 6505</a>
         <a href="mailto:project@roninstudio.com.mx">project@roninstudio.com.mx</a>
       </div>
       <div>
-        <h4>Estudio</h4>
-        <p>Cd. Juárez, Chihuahua, México</p>
+        <p>Ciudad Juárez, Chihuahua, México</p>
         <p>Visitas con cita</p>
       </div>
       <div>
-        <h4>Sitio</h4>
-        <a href="#servicios">Servicios</a>
-        <a href="#proceso">Proceso</a>
-        <a href="#cotizar">Cotizar proyecto</a>
         <a href="./cuenta/">Mi cuenta</a>
-      </div>
-      <div>
-        <h4>Legal</h4>
-        <a href="./terminos/">Términos y condiciones</a>
-        <a href="./privacidad/">Aviso de privacidad</a>
         <a href="/">Acceso del equipo</a>
       </div>
+      <div>
+        <a href="./terminos/">Términos y condiciones</a>
+        <a href="./privacidad/">Aviso de privacidad</a>
+      </div>
     </div>
-    <p class="pie__firma mono"><span>© 2026 Mono Atelier</span><span>A project by Ronin Studio</span></p>
+    <p class="pie__firma">© 2026 Mono Atelier, un proyecto de Ronin Studio</p>
   </footer>
 
   <script type="module" src="./main.ts"></script>

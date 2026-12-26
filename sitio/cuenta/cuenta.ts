@@ -9,9 +9,7 @@
  * que sólo entrega lo de quien tiene la sesión. Lo que el cliente escribe se
  * pinta siempre como TEXTO (textContent), nunca como HTML.
  */
-import '@fontsource/italiana/latin-400.css';
 import '@fontsource-variable/jost/wght.css';
-import '@fontsource/dm-mono/latin-400.css';
 import { sb } from './cliente';
 import { pendientes, olvidarPendientes } from '../sesion';
 
@@ -123,7 +121,7 @@ function pintarSolicitudes(lista: SolicitudMia[]) {
     if (!lista.length) {
         const vacio = el('div', 'panel__vacio');
         vacio.append(el('p', '', 'Aún no tienes solicitudes. Cuéntanos tu proyecto y aquí verás en qué va.'));
-        const a = el('a', 'enlace', 'Cotizar un proyecto →');
+        const a = el('a', 'enlace', 'Cotizar un proyecto');
         a.href = '../#cotizar';
         vacio.append(a);
         caja.append(vacio);
@@ -134,10 +132,10 @@ function pintarSolicitudes(lista: SolicitudMia[]) {
         const li = el('li', 'fila');
         li.dataset.solicitud = s.id;
         const cabeza = el('div', 'fila__cabeza');
-        cabeza.append(el('p', 'mono', `${folioDe(s.id)} · ${fecha(s.creada) ?? ''}`));
+        cabeza.append(el('p', 'mono', `${folioDe(s.id)}, ${fecha(s.creada) ?? ''}`));
         cabeza.append(el('h3', '', TIPO[s.tipo] ?? s.tipo));
         const medidas = s.sin_medidas ? 'Medidas por confirmar'
-            : [s.largo_m && `${s.largo_m} m de largo`, s.alto_m && `${s.alto_m} m de alto`].filter(Boolean).join(' · ');
+            : [s.largo_m && `${s.largo_m} m de largo`, s.alto_m && `${s.alto_m} m de alto`].filter(Boolean).join(', ');
         if (medidas) cabeza.append(el('p', 'fila__dato', medidas));
         li.append(cabeza);
 
@@ -188,7 +186,7 @@ function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
         const dato = [
             terminado ? 'Entregado' : indice >= 0 ? `En ${FASES[indice].nombre.toLowerCase()}` : null,
             fecha(p.entrega) && !terminado ? `Entrega estimada: ${fecha(p.entrega)}` : null,
-        ].filter(Boolean).join(' · ');
+        ].filter(Boolean).join('. ');
         if (dato) cabeza.append(el('p', 'mono', dato));
         art.append(cabeza);
 
@@ -206,11 +204,10 @@ function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
         const pie = el('div', 'proyecto__pie');
         if (p.modelo_ar) {
             // el visor 3D/AR vive en la plataforma: /?ar=<id>, sin sesión
-            const a = el('a', 'boton boton--chico', 'Ver mi diseño en 3D y AR ');
+            const a = el('a', 'boton boton--chico', 'Ver mi diseño en 3D y en mi espacio');
             a.href = '/?ar=' + encodeURIComponent(p.modelo_ar);
             a.target = '_blank';
             a.rel = 'noopener';
-            a.append(el('span', '', '→'));
             pie.append(a);
         }
         if (p.cotizacion) {
@@ -237,7 +234,7 @@ function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
                 // el subtotal se suma de las partidas, igual que en el PDF
                 det.append(el('p', 'cotizacion__total', `Subtotal ${pesos(subtotal)} MXN + IVA`));
                 const notas = [p.cotizacion.fecha && `Fecha: ${fecha(p.cotizacion.fecha) ?? p.cotizacion.fecha}`,
-                    p.cotizacion.entrega && `Tiempo de entrega: ${p.cotizacion.entrega}`].filter(Boolean).join(' · ');
+                    p.cotizacion.entrega && `Tiempo de entrega: ${p.cotizacion.entrega}`].filter(Boolean).join('. ');
                 if (notas) det.append(el('p', 'mono', notas));
                 pie.append(det);
             }

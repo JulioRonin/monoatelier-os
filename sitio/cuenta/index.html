@@ -4,43 +4,42 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mi cuenta — Mono Atelier</title>
+  <title>Mi cuenta, Mono Atelier</title>
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#F2EFE8" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="stylesheet" href="../estilos.css" />
 </head>
 
 <body>
-  <header class="nav es-fija">
+  <header class="nav">
     <a class="marca" href="../" aria-label="Mono Atelier, inicio">
       <svg class="marca__figura" viewBox="0 0 92 40" aria-hidden="true">
-        <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
-        <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
-        <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+        <circle cx="14" cy="25" r="13" fill="#E1C34F" />
+        <path d="M30 38 51 4 72 38z" fill="#7D88B4" />
+        <rect x="80" y="2" width="11" height="36" fill="#D9D9DC" />
       </svg>
       <span class="marca__nombre">Mono Atelier</span>
     </a>
-    <a class="enlace" href="../">← <span class="nav__largo">Volver al </span>sitio</a>
+    <a class="enlace" href="../">Volver<span class="nav__largo"> al sitio</span></a>
   </header>
 
   <main class="cuenta" id="contenido">
 
     <!-- Se enseña mientras se averigua si hay sesión -->
     <section class="cuenta__espera" data-vista="espera" aria-busy="true">
-      <p class="mono">Abriendo tu cuenta…</p>
+      <p>Abriendo tu cuenta…</p>
     </section>
 
     <!-- ───────────────────── Entrar / crear cuenta ───────────────────── -->
     <section class="cuenta__acceso" data-vista="acceso" hidden>
       <div class="cuenta__texto">
-        <p class="etiqueta"><span class="num">MA</span> Miembros</p>
         <h1>Tu proyecto,<br />siempre a la vista.</h1>
         <p>Con tu cuenta sigues tus solicitudes y el avance de tu proyecto, y tienes tu cotización y tu diseño en 3D
           en un solo lugar.</p>
         <ul class="datos">
-          <li><span class="mono">A</span>Tus solicitudes y en qué van</li>
-          <li><span class="mono">B</span>El avance de tu proyecto, fase por fase</li>
-          <li><span class="mono">C</span>Tu cotización y tu diseño en 3D y realidad aumentada</li>
+          <li>Tus solicitudes y en qué van</li>
+          <li>El avance de tu proyecto, fase por fase</li>
+          <li>Tu cotización y tu diseño en 3D y realidad aumentada</li>
         </ul>
       </div>
 
@@ -60,7 +59,7 @@
           <p class="error" data-error="entrar" role="alert" hidden></p>
           <div class="tarjeta__pie">
             <button class="enlace" type="button" data-olvide>Olvidé mi contraseña</button>
-            <button class="boton" type="submit">Entrar <span aria-hidden="true">→</span></button>
+            <button class="boton" type="submit">Entrar</button>
           </div>
         </form>
 
@@ -82,7 +81,7 @@
           <p class="error" data-error="crear" role="alert" hidden></p>
           <div class="tarjeta__pie">
             <span></span>
-            <button class="boton" type="submit">Crear mi cuenta <span aria-hidden="true">→</span></button>
+            <button class="boton" type="submit">Crear mi cuenta</button>
           </div>
         </form>
       </div>
@@ -91,13 +90,13 @@
     <!-- ───────────────────────── Avisos de paso ───────────────────────── -->
     <section class="cuenta__aviso" data-vista="correo" hidden tabindex="-1">
       <svg viewBox="0 0 92 40" aria-hidden="true">
-        <circle cx="14" cy="25" r="13" fill="var(--mostaza)" />
-        <path d="M30 38 51 4 72 38z" fill="var(--lavanda)" />
-        <rect x="80" y="2" width="11" height="36" fill="var(--gris)" />
+        <circle cx="14" cy="25" r="13" fill="#E1C34F" />
+        <path d="M30 38 51 4 72 38z" fill="#7D88B4" />
+        <rect x="80" y="2" width="11" height="36" fill="#D9D9DC" />
       </svg>
       <h1 data-correo-titulo>Revisa tu correo.</h1>
       <p data-correo-texto></p>
-      <button class="enlace" type="button" data-volver>← Volver a entrar</button>
+      <button class="enlace" type="button" data-volver>Volver a entrar</button>
     </section>
 
     <section class="cuenta__aviso" data-vista="equipo" hidden tabindex="-1">
@@ -106,7 +105,7 @@
         otra dirección.</p>
       <div class="tarjeta__pie">
         <button class="enlace" type="button" data-salir>Cerrar sesión</button>
-        <a class="boton" href="/">Ir a la plataforma <span aria-hidden="true">→</span></a>
+        <a class="boton" href="/">Ir a la plataforma</a>
       </div>
     </section>
 
@@ -116,15 +115,13 @@
         cómo va tu proyecto.</p>
       <div class="tarjeta__pie">
         <button class="enlace" type="button" data-salir>Cerrar sesión</button>
-        <a class="boton" href="https://wa.me/526565736505" target="_blank" rel="noopener">WhatsApp <span
-            aria-hidden="true">→</span></a>
+        <a class="boton" href="https://wa.me/526565736505" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </section>
 
     <!-- contraseña nueva (enlace del correo) -->
     <section class="cuenta__acceso" data-vista="clave" hidden>
       <div class="cuenta__texto">
-        <p class="etiqueta"><span class="num">MA</span> Miembros</p>
         <h1>Elige una<br />contraseña nueva.</h1>
       </div>
       <form class="tarjeta" data-form="clave" novalidate>
@@ -134,7 +131,7 @@
           <input type="password" name="clave2" autocomplete="new-password" minlength="8" required /></label>
         <p class="error" data-error="clave" role="alert" hidden></p>
         <div class="tarjeta__pie"><span></span>
-          <button class="boton" type="submit">Guardar contraseña <span aria-hidden="true">→</span></button>
+          <button class="boton" type="submit">Guardar contraseña</button>
         </div>
       </form>
     </section>
@@ -142,7 +139,6 @@
     <!-- cuenta de Auth sin perfil de cliente todavía -->
     <section class="cuenta__acceso" data-vista="completar" hidden>
       <div class="cuenta__texto">
-        <p class="etiqueta"><span class="num">MA</span> Miembros</p>
         <h1>Sólo falta<br />tu nombre.</h1>
         <p>Tu correo ya está confirmado. Dinos cómo te llamas y a qué número te escribimos.</p>
       </div>
@@ -157,7 +153,7 @@
         <p class="error" data-error="completar" role="alert" hidden></p>
         <div class="tarjeta__pie">
           <button class="enlace" type="button" data-salir>Cerrar sesión</button>
-          <button class="boton" type="submit">Continuar <span aria-hidden="true">→</span></button>
+          <button class="boton" type="submit">Continuar</button>
         </div>
       </form>
     </section>
@@ -166,12 +162,11 @@
     <section class="panel" data-vista="panel" hidden>
       <header class="panel__cabeza">
         <div>
-          <p class="etiqueta"><span class="num">MA</span> Mi cuenta</p>
           <h1 data-saludo>Hola.</h1>
-          <p class="mono" data-correo></p>
+          <p data-correo></p>
         </div>
         <div class="panel__acciones">
-          <a class="boton boton--chico" href="../#cotizar">Cotizar un proyecto <span aria-hidden="true">→</span></a>
+          <a class="boton boton--chico" href="../#cotizar">Cotizar un proyecto</a>
           <button class="enlace" type="button" data-salir>Cerrar sesión</button>
         </div>
       </header>
@@ -200,8 +195,8 @@
             <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="24" /></label>
           <p class="error" data-error="datos" role="alert" hidden></p>
           <div class="tarjeta__pie">
-            <span class="mono" data-datos-ok hidden>Guardado</span>
-            <button class="boton boton--linea" type="submit">Guardar <span aria-hidden="true">→</span></button>
+            <span data-datos-ok hidden>Guardado</span>
+            <button class="boton boton--linea" type="submit">Guardar</button>
           </div>
         </form>
       </section>
