@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-// ── Supabase de mentiras, con los datos reales de los CSV ────────────────
+// ── Supabase de mentiras, con precios inventados (los reales viven en la base) ────────────────
 const parse = (t) => {
   const [h, ...ls] = t.replace(/^﻿/, '').trim().split(/\r?\n/);
   const cols = h.split(','); const out = []; let buf = '';
@@ -22,8 +22,8 @@ const parse = (t) => {
 };
 const money = s => parseFloat(String(s).replace(/[$,]/g, '')) || 0;
 
-const svcCsv = parse(readFileSync('public/Services-Grid view.csv', 'utf8'));
-const varCsv = parse(readFileSync('public/Variables-Grid view.csv', 'utf8'));
+const svcCsv = parse(readFileSync('pruebas/servicios.csv', 'utf8'));
+const varCsv = parse(readFileSync('pruebas/variables.csv', 'utf8'));
 const idDe = n => 'svc-' + n.trim().replace(/\W+/g, '-').toLowerCase();
 
 const services = svcCsv.map(s => ({

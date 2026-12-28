@@ -75,6 +75,7 @@ export function errorDeAuth(e: { message?: string; code?: string; status?: numbe
     if (c === 'invalid_credentials' || m.includes('invalid login')) return 'Correo o contraseña incorrectos.';
     if (c === 'email_not_confirmed' || m.includes('not confirmed')) return 'Falta confirmar tu correo: abre el enlace que te mandamos al registrarte.';
     if (c === 'user_already_exists' || m.includes('already registered')) return 'Ese correo ya tiene cuenta. Entra con tu contraseña o recupérala.';
+    if (c === 'email_address_not_authorized' || m.includes('not authorized')) return 'Todavía no podemos mandar correos a esa dirección. Escríbenos por WhatsApp y te abrimos la cuenta.';
     if (c === 'weak_password' || m.includes('password should')) return 'Esa contraseña es muy débil: usa 8 caracteres o más.';
     if (c === 'over_email_send_rate_limit' || m.includes('rate limit') || e?.status === 429) return 'Se pidieron demasiados correos seguidos. Espera unos minutos e inténtalo de nuevo.';
     if (c === 'signup_disabled' || m.includes('signups not allowed')) return 'El registro está cerrado por ahora. Escríbenos por WhatsApp.';
@@ -472,8 +473,11 @@ function iniciar() {
             });
             if (err) { error('crear', errorDeAuth(err)); return; }
             if (data.session) { await abrirCuenta(); return; }
+            // Con un correo que ya tiene cuenta, Supabase contesta "listo" pero no
+            // manda nada; se reconoce porque el usuario llega sin identidades.
+            if (data.user?.identities?.length === 0) { error('crear', errorDeAuth({ code: 'user_already_exists' })); return; }
             $('[data-correo-titulo]').textContent = 'Revisa tu correo.';
-            $('[data-correo-texto]').textContent = `Te mandamos un enlace a ${correo} para confirmar tu cuenta. Ábrelo desde este mismo dispositivo. Si ya tenías cuenta con ese correo, entra con tu contraseña o recupérala.`;
+            $('[data-correo-texto]').textContent = `Te mandamos un enlace a ${correo} para confirmar tu cuenta. Ábrelo desde este mismo dispositivo. Puede tardar un par de minutos; revisa también el correo no deseado.`;
             mostrar('correo');
         });
     });

@@ -30,7 +30,7 @@ un poco de TypeScript.
 | Cuenta de cliente: registro, entrada y panel | `sitio/cuenta/` |
 | Funciones y permisos de las cuentas | `supabase/migrations/20261219_cuentas_cliente.sql` |
 | Dónde se liga una cuenta con su cliente | plataforma → **Clients → Cuentas del sitio** (`components/CuentasSitio.tsx`) |
-| Términos y aviso de privacidad (**borradores**) | `sitio/terminos/`, `sitio/privacidad/` |
+| Términos y aviso de privacidad | `sitio/terminos/`, `sitio/privacidad/` |
 | Tabla y bucket de solicitudes | `supabase/migrations/20261217_solicitudes_web.sql` |
 | Dónde se atienden | plataforma → **Solicitudes** (`pages/Solicitudes.tsx`) |
 
@@ -180,10 +180,15 @@ Para activarla:
    confirmación abre el login de la plataforma en vez de la cuenta.
 3. Supabase → Authentication → Sign In / Providers → Email: "Confirm email"
    **activado** (ya lo pedía la migración de Auth).
-4. **Antes de lanzar**: configura un servidor de correo propio (SMTP) en
-   Supabase. El correo que trae Supabase de fábrica sólo deja mandar unos
-   cuantos por hora y es para pruebas: con él, el tercer cliente que se
-   registre en la misma hora no recibe su confirmación.
+4. **Indispensable para que se registren clientes**: configura un servidor de
+   correo propio (SMTP) en Supabase → Authentication → Emails → SMTP Settings.
+   El correo de fábrica sólo escribe a los miembros de tu organización de
+   Supabase: a un cliente le contesta "Email address not authorized" y la página
+   le ofrece WhatsApp. No apagues "Confirm email" para brincarte este paso:
+   cualquiera podría registrarse con el correo de otra persona.
+
+Un correo del equipo no sirve para probar el registro: ya tiene cuenta, así que
+Supabase no manda nada y la página lo dice.
 
 Mientras la migración no esté, la página dice que el acceso de clientes aún
 no está activo y ofrece WhatsApp.
@@ -262,10 +267,9 @@ de Forge (`/?ar=…`) funcionan en los dos dominios.
 
 ## Antes de publicarlo
 
-- [ ] Aviso de privacidad: falta razón social y domicilio del responsable, y
-      quitar el recuadro rojo de "Borrador".
-- [ ] Términos y condiciones: es un borrador armado con la plantilla de
-      cotización y el documento de entrega; falta revisión y quitar el recuadro.
+- [x] Aviso de privacidad y términos: con responsable y domicilio (28 dic 2026).
+      Conviene que los revise un asesor, sobre todo vigencia de la cotización
+      (15 días) y cancelaciones.
 - [ ] Servidor de correo propio en Supabase (ver *Cuenta de cliente*).
 - [ ] Decidir si el sitio muestra la dirección del taller (hoy sólo dice
       "Cd. Juárez · visitas con cita").
