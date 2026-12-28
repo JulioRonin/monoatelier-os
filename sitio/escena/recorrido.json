@@ -1,0 +1,38 @@
+[
+  {
+    "clave": "conjunto",
+    "titulo": "El conjunto",
+    "texto": "Una barra para recibir y una contrabarra para guardar, con el pasillo de trabajo entre las dos. El recorrido te lleva pieza por pieza.",
+    "pos": [-3.35, -5.0, 1.62], "objetivo": [0.2, -0.62, 1.02], "fov": 34, "puertas": false
+  },
+  {
+    "clave": "piedra",
+    "titulo": "La piedra que dobla",
+    "texto": "La cubierta baja por el costado hasta el piso. La veta sigue de una cara a la otra, como si la placa se hubiera doblado.",
+    "pos": [-3.0, -2.75, 1.52], "objetivo": [-1.12, -1.40, 0.74], "fov": 34, "puertas": false
+  },
+  {
+    "clave": "frente",
+    "titulo": "Luz bajo la cubierta",
+    "texto": "Una tira de LED escondida baña el frente de madera. De día casi no se nota; de noche es la luz del bar.",
+    "pos": [-1.0, -3.35, 0.92], "objetivo": [0.42, -1.55, 0.74], "fov": 36, "puertas": false
+  },
+  {
+    "clave": "repisas",
+    "titulo": "Las repisas",
+    "texto": "Dos repisas de madera con luz propia y espejo al fondo, para que las botellas se vean completas desde la barra.",
+    "pos": [0.05, -2.0, 1.60], "objetivo": [0.42, 0.40, 1.48], "fov": 40, "puertas": false
+  },
+  {
+    "clave": "guardado",
+    "titulo": "Lo que se guarda",
+    "texto": "Detrás de las puertas hay entrepaños de piso a techo. Cerradas, la contrabarra es un solo plano de madera.",
+    "pos": [0.45, -2.35, 1.72], "objetivo": [-0.55, 0.30, 1.30], "fov": 40, "puertas": true
+  },
+  {
+    "clave": "servicio",
+    "titulo": "Del lado de quien sirve",
+    "texto": "Cava, cajones y superficie de trabajo a la mano, sin que se vean desde la sala.",
+    "pos": [-2.05, -0.72, 1.62], "objetivo": [0.75, -0.42, 0.88], "fov": 42, "puertas": false
+  }
+]

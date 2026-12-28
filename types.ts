@@ -475,3 +475,30 @@ export interface CuentaCliente {
   clientId: string | null;
   creada: string;
 }
+
+/** Nota con fotos que el equipo publica y el cliente ve en su cuenta (tabla avances_proyecto). */
+export interface AvanceProyecto {
+  id: string;
+  projectId: string;
+  fecha: string;
+  titulo: string;
+  nota: string;
+  fase: string | null;
+  /** rutas en el bucket privado 'avances' */
+  fotos: string[];
+  visible: boolean;
+}
+
+/** Lo que entrega resumen_visitas(). */
+export interface ResumenVisitas {
+  dias: number;
+  hoy: { visitas: number; personas: number };
+  periodo: { visitas: number; personas: number; paginas: number };
+  anterior: { visitas: number; personas: number };
+  solicitudes: number;
+  desde_cuando: string | null;
+  por_dia: { dia: string; visitas: number; personas: number }[];
+  paginas: { nombre: string; vistas: number }[];
+  origenes: { nombre: string; vistas: number }[];
+  dispositivos: { nombre: string; vistas: number }[];
+}

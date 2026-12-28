@@ -1,7 +1,8 @@
 
 import { supabase } from './supabaseClient';
 import { createClient } from '@supabase/supabase-js';
-import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador, CuentaCliente } from '../types';
+import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador, CuentaCliente, AvanceProyecto, ResumenVisitas } from '../types';
+import { prepararFoto } from './imagen';
 import type { CfdiExterno } from './cfdi';
 
 // --- MAPPING HELPERS ---
@@ -351,6 +352,8 @@ export const api = {
         if (updates.progress !== undefined) dbUpdates.progress = updates.progress;
         if (updates.phase) dbUpdates.phase = updates.phase;
         if (updates.phase) dbUpdates.phase = updates.phase;
+        // la pantalla deja cambiar el cliente; sin esta línea se perdía al guardar
+        if (updates.clientId) dbUpdates.client_id = updates.clientId;
         if (updates.docsUrl) dbUpdates.docs_url = updates.docsUrl;
         if (updates.team) dbUpdates.team = updates.team;
         if (updates.responsibleId !== undefined) dbUpdates.responsible_id = updates.responsibleId || null;
@@ -1349,5 +1352,71 @@ export const api = {
         const { data, error } = await supabase.storage.from('solicitudes').createSignedUrl(fotoPath, 3600);
         if (error) throw error;
         return data.signedUrl;
+    },
+
+    // ── avances de proyecto (los ve el cliente en su cuenta) ─────────────
+    async getAvances(projectId: string): Promise<AvanceProyecto[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('avances_proyecto').select('*')
+            .eq('project_id', projectId).order('fecha', { ascending: false }).order('creado', { ascending: false });
+        if (error) throw error;
+        return (data || []).map((d: any): AvanceProyecto => ({
+            id: d.id, projectId: d.project_id, fecha: d.fecha, titulo: d.titulo, nota: d.nota || '',
+            fase: d.fase, fotos: d.fotos || [], visible: d.visible,
+        }));
+    },
+
+    /** Ligas temporales (1 hora) para las fotos: { ruta: liga }. */
+    async firmarFotosAvances(rutas: string[]): Promise<Record<string, string>> {
+        if (!supabase || !rutas.length) return {};
+        const { data, error } = await supabase.storage.from('avances').createSignedUrls(rutas, 3600);
+        if (error) throw error;
+        return Object.fromEntries((data || []).filter(d => d.path && d.signedUrl).map(d => [d.path!, d.signedUrl]));
+    },
+
+    /** Sube las fotos y publica el avance. Si algo falla no deja fotos sueltas. */
+    async crearAvance(a: Omit<AvanceProyecto, 'id' | 'fotos'>, fotos: File[], alAvanzar?: (i: number, de: number) => void) {
+        if (!supabase) throw new Error("Supabase not configured");
+        const rutas: string[] = [];
+        try {
+            for (const [i, f] of fotos.entries()) {
+                alAvanzar?.(i + 1, fotos.length);
+                const { blob, ext } = await prepararFoto(f);
+                const ruta = `${a.projectId}/${crypto.randomUUID()}.${ext}`;
+                const { error } = await supabase.storage.from('avances').upload(ruta, blob, { contentType: blob.type });
+                if (error) throw error;
+                rutas.push(ruta);
+            }
+            alAvanzar?.(0, 0);
+            const { error } = await supabase.from('avances_proyecto').insert([{
+                project_id: a.projectId, titulo: a.titulo, nota: a.nota || null, fase: a.fase, fecha: a.fecha,
+                visible: a.visible, fotos: rutas,
+            }]);
+            if (error) throw error;
+        } catch (e) {
+            if (rutas.length) await supabase.storage.from('avances').remove(rutas).catch(() => { });
+            throw e;
+        }
+    },
+
+    async mostrarAvance(id: string, visible: boolean) {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { error } = await supabase.from('avances_proyecto').update({ visible }).eq('id', id);
+        if (error) throw error;
+    },
+
+    async borrarAvance(a: AvanceProyecto) {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { error } = await supabase.from('avances_proyecto').delete().eq('id', a.id);
+        if (error) throw error;
+        if (a.fotos.length) await supabase.storage.from('avances').remove(a.fotos);
+    },
+
+    /** Visitas del sitio público, ya resumidas por la base. */
+    async getResumenVisitas(dias: number): Promise<ResumenVisitas> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.rpc('resumen_visitas', { p_dias: dias });
+        if (error) throw error;
+        return data as ResumenVisitas;
     }
 };

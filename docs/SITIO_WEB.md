@@ -6,7 +6,7 @@ nada en el navegador: el sitio no carga React ni Tailwind, es HTML + CSS con
 un poco de TypeScript.
 
 - Ver en local: `npm run dev` → <http://localhost:3000/sitio/>
-- En Vercel: `https://<tu-despliegue>/sitio/`
+- En producción: <https://www.monoatelier.org> y `https://monoatelieros.vercel.app/sitio/`
 
 ## Qué hay (fase 1)
 
@@ -15,7 +15,12 @@ un poco de TypeScript.
 | Página: portada, materiales, obra, escena 3D, servicios, proceso, cotización | `sitio/index.html` |
 | Identidad (colores, letra, planos) | `sitio/estilos.css` |
 | Portada que se abre, parallax y acordeón | `sitio/movimiento.ts` |
-| Escena 3D: modo interactivo y modo hiperrealista | `sitio/escena/visor.ts` |
+| Escena 3D: recorrido guiado, explorar e hiperrealista | `sitio/escena/visor.ts` |
+| Paradas del recorrido: textos y cámaras | `sitio/escena/recorrido.json` |
+| Qué abre cada dominio | `middleware.ts` |
+| Contador de visitas | `sitio/visitas.ts`, plataforma → **Solicitudes** (`components/VisitasSitio.tsx`) |
+| Avances con fotos para el cliente | plataforma → **Projects → el proyecto** (`components/AvancesProyecto.tsx`) |
+| Tablas de avances y visitas | `supabase/migrations/20261228_avances_y_visitas.sql` |
 | Realidad aumentada y la página del código QR | `sitio/escena/ar.ts`, `sitio/ar/` |
 | El bar en 3D: modelo, texturas y renders | `sitio/escena/bar.py`, `sitio/escena/texturas.py` |
 | Fotos de obra y acercamientos | `sitio/proyectos/revelar.py` |
@@ -49,17 +54,29 @@ Es el bar de la portada, recreado en 3D. **Las medidas se estimaron sobre la
 foto** (`MEDIDAS`, al principio de `sitio/escena/bar.py`): con las reales, se
 cambian ahí y se vuelve a generar todo.
 
-- **Interactivo**: three.js en vivo. Se gira, se abren puertas, se cambia la
-  madera (ámbar, nogal, ébano) y la piedra (blanca, negra).
+- **Recorrido**: la visita guiada, y como abre la escena. La cámara camina por
+  el modelo en vivo entre seis paradas y, al llegar, la imagen se vuelve el
+  render de Blender hecho desde esa misma cámara. Los textos y las cámaras están
+  en `sitio/escena/recorrido.json`; cambiar un texto no pide nada más, cambiar
+  una cámara pide volver a hacer su render.
+- **Explorar**: three.js en vivo. Se gira, se abren puertas, se cambia la
+  madera (ámbar, nogal, ébano) y la piedra (blanca, negra). Con otros acabados,
+  el recorrido se queda en el modelo en vivo.
 - **Hiperrealista**: 25 renders de Blender (Cycles) sobre el mismo arco de
   cámara; al arrastrar se pasa de uno a otro. Van con el acabado original.
-- **Verlo en mi espacio**: en iPhone abre Quick Look (USDZ) y en Android Scene
-  Viewer (GLB), a tamaño real y sin instalar nada. En computadora enseña un
-  código QR que lleva a `/sitio/ar/`.
+- **Verlo en mi espacio**: lleva a `ar/`, que en iPhone abre Quick Look (USDZ) y
+  en Android Scene Viewer (GLB), a tamaño real o en maqueta de 30 cm. En
+  computadora enseña un código QR a esa página.
 
-Scene Viewer baja el archivo desde los servidores de Google, así que **en
-Android la realidad aumentada no funciona en las vistas previas de Vercel**
-(piden sesión): se prueba en producción.
+**Si la realidad aumentada no abre**, casi siempre es una de éstas:
+
+- El QR se escaneó desde una vista previa de Vercel (piden sesión). El código ya
+  apunta siempre a producción, pero por eso *una vista previa no prueba la
+  versión nueva de `ar/`*: se prueba en producción.
+- Se abrió dentro de Instagram, Facebook u otra app. La página lo detecta y
+  explica cómo pasar a Safari o Chrome.
+- Android sin "Servicios de Google Play para RA", o un teléfono que no es
+  compatible con ARCore. El modelo se puede girar ahí mismo de todos modos.
 
 Para regenerarla (Python 3.13):
 
@@ -68,6 +85,7 @@ python3.13 -m venv bl && bl/bin/pip install bpy numpy pillow scipy
 bl/bin/python sitio/escena/texturas.py tx
 bl/bin/python sitio/escena/bar.py tx modelos sitio/escena/modelos
 bl/bin/python sitio/escena/bar.py tx render cuadros 0-24 64 1440   # ~2 min por cuadro en 4 núcleos
+bl/bin/python sitio/escena/bar.py tx recorrido paradas 0-5 80 1920  # ~5 min por parada; van a sitio/escena/recorrido/<clave>.webp
 ```
 
 Los cuadros se guardan como `sitio/escena/cuadros/00.webp` … `24.webp`. Si se
@@ -115,8 +133,9 @@ contraseña), confirma su correo y entra a su panel:
 - **Sus solicitudes**, con folio, medidas, el estimado que vio y en qué van
   (Recibida, En conversación, Cotizada, Cerrada).
 - **Sus proyectos**, cuando el equipo liga su cuenta con su ficha del
-  directorio: la fase en que va, la fecha de entrega, su cotización (partidas
-  y subtotal) y el botón para ver su diseño en 3D y realidad aumentada.
+  directorio: la fase en que va y su porcentaje, la fecha de entrega, los
+  **avances con fotos** que publica el equipo, su cotización (partidas y
+  subtotal) y el botón para ver su diseño en 3D y realidad aumentada.
 - **Sus datos**: nombre y WhatsApp.
 
 Lo que conviene saber:
@@ -139,11 +158,25 @@ Lo que conviene saber:
 - Los beneficios y descuentos de miembros todavía no existen: el sitio los
   anuncia como "Próximamente".
 
+### Publicar un avance
+
+En la plataforma, *Projects → el proyecto → Avances para el cliente*: título,
+nota, fase, fecha y hasta 12 fotos (se pueden tomar ahí mismo con el teléfono).
+
+- Las fotos se reducen a 2000 px y se les quita la ubicación GPS antes de subir.
+- Van a un bucket privado. Sólo las abren el equipo y el cliente ligado a ese
+  proyecto, con ligas que caducan en una hora.
+- "Ocultar" lo quita de la cuenta del cliente, con sus fotos, sin borrarlo.
+- La pantalla avisa si el cliente todavía no tiene cuenta ligada, que es cuando
+  nadie más que el equipo lo ve. "Avisarle" abre WhatsApp con el mensaje escrito.
+
 Para activarla:
 
-1. Corre `supabase/migrations/20261219_cuentas_cliente.sql`.
+1. Corre `supabase/migrations/20261219_cuentas_cliente.sql` y después
+   `supabase/migrations/20261228_avances_y_visitas.sql`.
 2. Supabase → Authentication → **URL Configuration → Redirect URLs**: agrega
-   `https://<tu-dominio>/sitio/cuenta/`. Sin eso, el enlace del correo de
+   `https://www.monoatelier.org/cuenta/` y
+   `https://monoatelieros.vercel.app/sitio/cuenta/`. Sin eso, el enlace del correo de
    confirmación abre el login de la plataforma en vez de la cuenta.
 3. Supabase → Authentication → Sign In / Providers → Email: "Confirm email"
    **activado** (ya lo pedía la migración de Auth).
@@ -155,9 +188,23 @@ Para activarla:
 Mientras la migración no esté, la página dice que el acceso de clientes aún
 no está activo y ofrece WhatsApp.
 
-Cuando el sitio viva en `monoatelier.com.mx` y la plataforma en otro dominio,
-el botón "Ver mi diseño en 3D y AR" (hoy `/?ar=<id>`, mismo dominio) tiene que
-apuntar al dominio de la plataforma.
+## Visitas
+
+Arriba de las solicitudes, en la plataforma: hoy, 7, 30 o 90 días, personas
+distintas, de dónde llegan, qué ven y con qué, y cuántas solicitudes salieron.
+
+- **Visita** es alguien que tuvo el sitio a la vista 3 segundos; si vuelve
+  después de media hora, cuenta otra. **Persona** es un navegador: quien entra
+  desde su teléfono y su computadora cuenta dos veces.
+- No cuentan robots, vistas previas, copias locales ni quien pide no ser
+  rastreado. Un bloqueador de anuncios también puede dejar visitas fuera: el
+  número real suele ser un poco mayor.
+- Las del equipo no cuentan en `monoatelieros.vercel.app/sitio/`. En
+  `www.monoatelier.org` el navegador no puede saber que tienes sesión: abre una
+  vez `www.monoatelier.org/?equipo=1` en cada aparato tuyo (`?equipo=0` lo revierte).
+- Se guarda un número al azar por navegador. Ni IP, ni nombre, ni correo.
+- Empieza a contar el día que se corre `20261228_avances_y_visitas.sql`; no hay
+  forma de recuperar las visitas de antes.
 
 ## Fotos de proyectos
 
@@ -196,18 +243,22 @@ rotar.
 Antes de publicar una foto, revisa que no enseñe el nombre o el logotipo de un
 cliente sin su permiso.
 
-## Poner el dominio monoatelier.com.mx
+## El dominio monoatelier.org
 
-Hoy el proyecto de Vercel sólo tiene `monoatelieros.vercel.app`. Para que el
-dominio abra el sitio y no el login de la plataforma:
+`www.monoatelier.org` abre el sitio y `monoatelieros.vercel.app` sigue abriendo
+la plataforma: lo decide `middleware.ts` según el dominio. `monoatelier.org`
+redirige a `www`. Los dos ya están dados de alta en el proyecto de Vercel.
 
-1. Agrega el dominio al proyecto en Vercel (Settings → Domains).
-2. Agrega un `vercel.json` con una reescritura por host: `/` →
-   `/sitio/` sólo cuando el host es `monoatelier.com.mx`. Los QR de AR
-   (`/?ar=…`) y el login siguen en `monoatelieros.vercel.app`.
+En el DNS (Namecheap → Domain List → Manage → Advanced DNS) van estos dos
+registros, y se borra el "URL Redirect" que trae de fábrica:
 
-No está puesto todavía a propósito: hacerlo sin el dominio conectado no
-cambia nada, y hacerlo mal deja al equipo sin login.
+| Tipo | Host | Valor |
+|---|---|---|
+| CNAME | `www` | `940472aa55c5772e.vercel-dns-017.com.` |
+| A | `@` | `216.198.79.1` |
+
+El certificado lo saca Vercel solo cuando el DNS apunta. Los QR de los diseños
+de Forge (`/?ar=…`) funcionan en los dos dominios.
 
 ## Antes de publicarlo
 

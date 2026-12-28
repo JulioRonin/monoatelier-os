@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { SolicitudWeb, EstadoSolicitud } from '../types';
+import VisitasSitio from '../components/VisitasSitio';
 import { Inbox, MessageCircle, Mail, Image as ImageIcon, RefreshCw, Loader2 } from 'lucide-react';
 
 /**
@@ -51,8 +52,11 @@ const Solicitudes: React.FC = () => {
     const [aviso, setAviso] = useState<string | null>(null);
     const [notas, setNotas] = useState<Record<string, string>>({});
 
+    const [version, setVersion] = useState(0);
+
     const cargar = async () => {
         setCargando(true);
+        setVersion(v => v + 1);
         setError(null);
         try {
             setSolicitudes(await api.getSolicitudesWeb());
@@ -111,13 +115,15 @@ const Solicitudes: React.FC = () => {
             <div className="flex flex-wrap justify-between items-end gap-4 border-b border-gray-200 dark:border-gray-700 pb-6">
                 <div>
                     <h1 className="font-serif text-4xl dark:text-white mb-2">Solicitudes</h1>
-                    <p className="text-xs font-mono uppercase tracking-widest text-gray-400">Cotizaciones pedidas desde el sitio web</p>
+                    <p className="text-xs font-mono uppercase tracking-widest text-gray-400">Visitas y cotizaciones del sitio web</p>
                 </div>
                 <button onClick={cargar} disabled={cargando}
                     className="bg-primary dark:bg-white dark:text-gray-900 text-white px-6 py-3 text-[10px] uppercase tracking-widest font-bold hover:bg-gray-800 transition-colors flex items-center gap-2 disabled:opacity-60">
                     {cargando ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Actualizar
                 </button>
             </div>
+
+            <VisitasSitio version={version} />
 
             {error && (
                 <div role="alert" className="border border-red-300 bg-red-50 text-red-900 p-4 rounded text-sm">{error}</div>
