@@ -24,10 +24,12 @@ export const config = {
 export default function middleware(request: Request): Response {
     const url = new URL(request.url);
     const host = (request.headers.get('host') ?? url.host).split(':')[0].toLowerCase();
-    if (!DOMINIO.test(host)) return next();
+    // en una vista previa, ?como-dominio enseña lo que haría monoatelier.org
+    const prueba = process.env.VERCEL_ENV === 'preview' && url.searchParams.has('como-dominio');
+    if (!DOMINIO.test(host) && !prueba) return next();
 
     const ruta = url.pathname;
-    const ir = (a: string) => new Response(null, { status: 308, headers: { location: a + url.search } });
+    const ir = (a: string) => new Response(null, { status: 308, headers: { location: `https://${host}${a}${url.search}` } });
 
     // una sola dirección por página: /sitio/cuenta/ → /cuenta/
     if (ruta === '/sitio' || ruta.startsWith('/sitio/')) {
