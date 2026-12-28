@@ -17,7 +17,7 @@ const PAGINAS = ['cuenta', 'ar', 'terminos', 'privacidad'];
 
 export const config = {
     runtime: 'nodejs',
-    matcher: ['/', '/index.html', '/sitio', '/sitio/:path*', '/cuenta', '/cuenta/', '/ar', '/ar/',
+    matcher: ['/', '/index.html', '/sitio', '/sitio/', '/sitio/:path*', '/sitio/:path*/', '/cuenta', '/cuenta/', '/ar', '/ar/',
         '/terminos', '/terminos/', '/privacidad', '/privacidad/'],
 };
 
