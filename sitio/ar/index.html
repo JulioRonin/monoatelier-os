@@ -13,14 +13,39 @@
 <body>
   <!-- A esta página llega el código QR de la escena 3D -->
   <main class="ar">
-    <div class="ar__foto">
+    <div class="ar__foto" data-modelo>
       <img src="../escena/cuadros/13.webp" width="1440" height="900" alt="Render del bar con barra de piedra blanca en cascada" />
     </div>
     <div class="ar__texto">
       <h1>Pon este bar en tu espacio</h1>
-      <p data-ayuda>Busca un lugar despejado, de unos 3 metros. El teléfono te pedirá mover la cámara hacia el piso y el
-        bar aparece a tamaño real.</p>
-      <button class="boton boton--mostaza" type="button" data-abrir-ar>Abrir la cámara</button>
+
+      <!-- lo normal: iPhone o Android en su propio navegador -->
+      <div data-caso="listo" hidden>
+        <fieldset class="tamano">
+          <legend>¿De qué tamaño?</legend>
+          <label><input type="radio" name="tamano" value="real" checked /><span>Tamaño real</span></label>
+          <label><input type="radio" name="tamano" value="mesa" /><span>Sobre la mesa</span></label>
+        </fieldset>
+        <p data-consejo>Mide casi 3 metros: necesitas un cuarto despejado y con luz. Apunta al piso y mueve el teléfono despacio hasta que aparezca.</p>
+        <!-- Quick Look sólo abre directo si el enlace tiene UNA imagen como hijo -->
+        <a class="boton boton--mostaza" data-lanzar-ios rel="ar" hidden><img alt="" width="22" height="22"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230C0431' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'/%3E%3C/svg%3E" />Abrir la cámara</a>
+        <button class="boton boton--mostaza" type="button" data-lanzar-android hidden>Abrir la cámara</button>
+        <p class="ar__falla" data-falla role="alert" hidden></p>
+      </div>
+
+      <!-- abierto dentro de Instagram, Facebook, TikTok… -->
+      <div data-caso="prestado" hidden>
+        <p data-prestado></p>
+        <a class="boton boton--mostaza" data-chrome hidden>Abrir en Chrome</a>
+        <button class="boton boton--mostaza" type="button" data-copiar>Copiar la dirección</button>
+      </div>
+
+      <div data-caso="computadora" hidden>
+        <p>Se ve con la cámara de un teléfono. Escanea este código con el tuyo.</p>
+        <div class="ar__qr" data-qr></div>
+      </div>
+
       <a class="enlace" href="../#cotizar">Cotizar algo así</a>
     </div>
   </main>

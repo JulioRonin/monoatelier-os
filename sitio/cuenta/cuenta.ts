@@ -3,7 +3,8 @@
  *
  * Registro e inicio de sesión con Supabase Auth, y un panel con lo que el
  * cliente puede ver: sus solicitudes y, cuando el equipo liga su cuenta con
- * su ficha del directorio, sus proyectos con cotización y diseño en 3D.
+ * su ficha del directorio, sus proyectos con los avances y fotos que se
+ * publican desde la plataforma, la cotización y el diseño en 3D.
  *
  * El navegador no lee ninguna tabla: todo llega de la función mi_cuenta(),
  * que sólo entrega lo de quien tiene la sesión. Lo que el cliente escribe se
@@ -12,6 +13,7 @@
 import '@fontsource-variable/jost/wght.css';
 import { sb } from './cliente';
 import { pendientes, olvidarPendientes } from '../sesion';
+import { contarVisita } from '../visitas';
 
 // ── tipos de lo que entrega mi_cuenta() ──────────────────────────────────
 interface SolicitudMia {
@@ -21,7 +23,9 @@ interface SolicitudMia {
     estimado_desde: number | null; estimado_hasta: number | null;
 }
 interface Partida { description?: string; quantity?: number; unitPrice?: number }
+interface Avance { id: string; fecha: string; titulo: string; nota: string | null; fase: string | null; fotos: string[] }
 interface ProyectoMio {
+    id?: string; avances?: Avance[];      // desde la migración 20261228
     nombre: string; estado: string | null; fase: string | null; avance: number | null;
     inicio: string | null; entrega: string | null;
     cotizacion: { fecha: string | null; entrega: string | null; partidas: Partida[] | string | null; subtotal: number | null } | null;
@@ -166,6 +170,85 @@ function partidasDe(c: NonNullable<ProyectoMio['cotizacion']>): Partida[] {
     return Array.isArray(p) ? p : [];
 }
 
+// ── avances con fotos ────────────────────────────────────────────────────
+/** Las fotos viven en un bucket privado: se piden con ligas que caducan en una hora. */
+async function firmarFotos(rutas: string[]): Promise<Map<string, string>> {
+    if (!sb || !rutas.length) return new Map();
+    const { data, error: e } = await sb.storage.from('avances').createSignedUrls(rutas, 3600);
+    if (e) { console.warn('No se pudieron abrir las fotos:', e.message); return new Map(); }
+    return new Map((data ?? []).filter(d => d.path && d.signedUrl).map(d => [d.path!, d.signedUrl]));
+}
+
+const galeria: { fotos: { src: string; texto: string }[]; i: number } = { fotos: [], i: 0 };
+function verFoto(i: number) {
+    const d = $<HTMLDialogElement>('[data-galeria]'), n = galeria.fotos.length;
+    galeria.i = (i + n) % n;
+    const f = galeria.fotos[galeria.i], img = $<HTMLImageElement>('[data-galeria-foto]', d);
+    img.src = f.src;
+    img.alt = f.texto;
+    $('[data-galeria-texto]', d).textContent = n > 1 ? `${f.texto} (${galeria.i + 1} de ${n})` : f.texto;
+    d.querySelectorAll<HTMLElement>('[data-galeria-paso]').forEach(b => { b.hidden = n < 2; });
+    if (!d.open) d.showModal();
+}
+
+function pintarAvances(avances: Avance[]): HTMLElement {
+    const sec = el('section', 'avances');
+    sec.append(el('h4', '', 'Avances'));
+    if (!avances.length) {
+        sec.append(el('p', 'fila__dato', 'Aquí van a aparecer las fotos y notas del taller conforme avance tu proyecto.'));
+        return sec;
+    }
+    const ol = el('ol', 'avances__lista');
+    const cajas = new Map<string, HTMLElement>();
+    avances.forEach((a, n) => {
+        const li = el('li', 'avance');
+        li.dataset.avance = a.id;
+        const fase = FASES.find(f => f.clave === a.fase)?.nombre;
+        li.append(el('p', 'avance__fecha', [fecha(a.fecha), fase].filter(Boolean).join(', ')));
+        const cuerpo = el('div', 'avance__cuerpo');
+        cuerpo.append(el('h5', '', a.titulo));
+        if (a.nota) cuerpo.append(el('p', 'avance__nota', a.nota));
+        if (a.fotos.length) {
+            const g = el('div', 'avance__fotos');
+            g.classList.toggle('avance__fotos--una', a.fotos.length === 1);
+            a.fotos.forEach((ruta, i) => {
+                const b = el('button');
+                b.type = 'button';
+                b.disabled = true;
+                b.setAttribute('aria-label', `Ampliar foto ${i + 1} de ${a.fotos.length}: ${a.titulo}`);
+                cajas.set(ruta, b);
+                g.append(b);
+            });
+            cuerpo.append(g);
+        }
+        li.append(cuerpo);
+        if (n > 2) li.hidden = true;
+        ol.append(li);
+    });
+    sec.append(ol);
+    if (avances.length > 3) {
+        const mas = el('button', 'enlace', avances.length === 4 ? 'Ver el avance anterior' : `Ver los ${avances.length - 3} avances anteriores`);
+        mas.type = 'button';
+        mas.addEventListener('click', () => { ol.querySelectorAll('li').forEach(li => { li.hidden = false; }); mas.remove(); });
+        sec.append(mas);
+    }
+    firmarFotos([...cajas.keys()]).then(ligas => avances.forEach(a => {
+        const fotos = a.fotos.filter(f => ligas.has(f)).map(f => ({ ruta: f, src: ligas.get(f)!, texto: a.titulo }));
+        fotos.forEach((f, i) => {
+            const b = cajas.get(f.ruta) as HTMLButtonElement, img = el('img');
+            img.src = f.src;
+            img.alt = '';
+            img.loading = 'lazy';
+            b.append(img);
+            b.disabled = false;
+            b.addEventListener('click', () => { galeria.fotos = fotos; verFoto(i); });
+        });
+        // una foto que ya no existe no deja un hueco gris
+        a.fotos.filter(f => !ligas.has(f)).forEach(f => cajas.get(f)?.remove());
+    }));
+    return sec;
+}
+
 function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
     const caja = $('[data-proyectos]');
     caja.replaceChildren();
@@ -173,7 +256,7 @@ function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
         const vacio = el('div', 'panel__vacio');
         vacio.append(el('p', '', vinculada
             ? 'Todavía no hay un proyecto en marcha a tu nombre. Cuando arranque, aquí verás su avance fase por fase.'
-            : 'Cuando tu proyecto arranque, el estudio lo liga a esta cuenta y aquí verás su avance, tu cotización y tu diseño en 3D.'));
+            : 'Cuando tu proyecto arranque, el estudio lo liga a esta cuenta y aquí verás fotos y notas de cada avance, tu cotización y tu diseño en 3D.'));
         caja.append(vacio);
         return;
     }
@@ -185,6 +268,7 @@ function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
         const indice = terminado ? FASES.length - 1 : FASES.findIndex(f => f.clave === p.fase);
         const dato = [
             terminado ? 'Entregado' : indice >= 0 ? `En ${FASES[indice].nombre.toLowerCase()}` : null,
+            !terminado && p.avance ? `${Math.min(100, p.avance)}% de avance` : null,
             fecha(p.entrega) && !terminado ? `Entrega estimada: ${fecha(p.entrega)}` : null,
         ].filter(Boolean).join('. ');
         if (dato) cabeza.append(el('p', 'mono', dato));
@@ -200,6 +284,8 @@ function pintarProyectos(lista: ProyectoMio[], vinculada: boolean) {
             });
             art.append(ol);
         }
+
+        if (p.avances) art.append(pintarAvances(p.avances));
 
         const pie = el('div', 'proyecto__pie');
         if (p.modelo_ar) {
@@ -312,6 +398,17 @@ async function abrirCuenta() {
 }
 
 function iniciar() {
+    contarVisita('cuenta');
+    const g = $<HTMLDialogElement>('[data-galeria]');
+    g.addEventListener('click', e => {
+        const paso = (e.target as HTMLElement).closest<HTMLElement>('[data-galeria-paso]');
+        if (paso) verFoto(galeria.i + Number(paso.dataset.galeriaPaso));
+        else if (e.target === g || (e.target as HTMLElement).closest('[data-galeria-cerrar]')) g.close();
+    });
+    g.addEventListener('keydown', e => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d && galeria.fotos.length > 1) verFoto(galeria.i + d);
+    });
     if (!sb) {
         $('[data-apagado-texto]').textContent = 'El sitio no está conectado a la base de datos (faltan las variables de Supabase).';
         document.querySelectorAll<HTMLElement>('[data-vista="apagado"] [data-salir]').forEach(b => { b.hidden = true; });

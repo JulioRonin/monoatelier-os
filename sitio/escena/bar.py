@@ -8,7 +8,9 @@ aquí, cambian a la vez el render, el modelo que se gira y el de realidad
 aumentada.
 
     python bar.py <texturas> render <salida> <cuadros, p. ej. 0-29> [muestras] [ancho]
+    python bar.py <texturas> recorrido <salida> <paradas, p. ej. 0-5> [muestras] [ancho]
     python bar.py <texturas> modelos <salida>     bar.glb, bar-ar.glb, bar-ar.usdz, entorno
+    python bar.py - mesa <salida>                 bar-mesa.*: los de AR, a escala 1:10
 
 Corre con `pip install bpy` (Blender sin ventana) en Python 3.13.
 Ejes: X a lo largo de la barra, −Y hacia el invitado, Z arriba. Metros.
@@ -56,6 +58,10 @@ def posicion(az, el=None):
     d = c['distancia']
     ox, oy, oz = c['objetivo']
     return (ox - d * math.cos(el) * math.sin(a), oy - d * math.cos(el) * math.cos(a), oz + d * math.sin(el))
+
+
+# cuánto abre cada puerta, en grados (el sitio usa los mismos en visor.ts)
+PUERTAS = dict(puerta_izq_sup=104, puerta_izq_inf=88, puerta_der_sup=-100, puerta_der_inf=-84)
 
 
 # ── materiales ───────────────────────────────────────────────────────────
@@ -399,9 +405,39 @@ def mirar(o, loc, obj):
     o.rotation_euler = (Vector(obj) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 
 
+def mesa(sal, escala=0.1):
+    """La maqueta para ver el bar sobre una mesa: los mismos archivos de AR con
+    la raíz a escala. Quick Look y Scene Viewer no aceptan un tamaño inicial."""
+    import struct
+    import tempfile
+    import zipfile
+    from pxr import Gf, Usd, UsdGeom, UsdUtils
+    d = open(f'{sal}/bar-ar.glb', 'rb').read()
+    n = struct.unpack('<I', d[12:16])[0]
+    j, resto = json.loads(d[20:20 + n]), d[20 + n:]
+    hijos = j['scenes'][j.get('scene', 0)]['nodes']
+    j['nodes'].append(dict(name='maqueta', scale=[escala] * 3, children=list(hijos)))
+    j['scenes'][j.get('scene', 0)]['nodes'] = [len(j['nodes']) - 1]
+    t = json.dumps(j, separators=(',', ':')).encode()
+    t += b' ' * (-len(t) % 4)
+    open(f'{sal}/bar-mesa.glb', 'wb').write(d[:8] + struct.pack('<II', 20 + len(t) + len(resto), len(t)) + b'JSON' + t + resto)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        zipfile.ZipFile(f'{sal}/bar-ar.usdz').extractall(tmp)
+        s = Usd.Stage.Open(f'{tmp}/bar-ar.usdc')
+        x = UsdGeom.Xformable(s.GetDefaultPrim())
+        x.AddScaleOp(opSuffix='maqueta').Set(Gf.Vec3f(escala))
+        ops = x.GetOrderedXformOps()
+        x.SetXformOpOrder([ops[-1]] + ops[:-1])          # la escala va por fuera de todo
+        s.GetRootLayer().Save()
+        UsdUtils.CreateNewUsdzPackage(f'{tmp}/bar-ar.usdc', os.path.abspath(f'{sal}/bar-mesa.usdz'))
+
+
 def main():
     tx, que, sal = sys.argv[1:4]
     os.makedirs(sal, exist_ok=True)
+    if que == 'mesa':
+        return mesa(sal)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiales(tx)
     construir()
@@ -418,6 +454,24 @@ def main():
             if os.path.exists(s.render.filepath): continue
             bpy.ops.render.render(write_still=True)
             print('cuadro', i, flush=True)
+    elif que == 'recorrido':
+        # un render por parada, con la misma cámara que usa el sitio (recorrido.json)
+        paradas = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recorrido.json')))
+        a, _, b = sys.argv[4].partition('-')
+        preparar(int(sys.argv[5]) if len(sys.argv) > 5 else 80, int(sys.argv[6]) if len(sys.argv) > 6 else 1920)
+        luces()
+        cam = camara()
+        s.render.image_settings.file_format = 'PNG'
+        for i in range(int(a), int(b or a) + 1):
+            p = paradas[i]
+            for n, g in PUERTAS.items():
+                bpy.data.objects[n].rotation_euler.z = math.radians(-g) if p['puertas'] else 0
+            cam.data.angle = math.radians(p['fov'])
+            mirar(cam, p['pos'], p['objetivo'])
+            s.render.filepath = os.path.abspath(f'{sal}/{p["clave"]}.png')
+            if os.path.exists(s.render.filepath): continue
+            bpy.ops.render.render(write_still=True)
+            print('parada', p['clave'], flush=True)
     elif que == 'modelos':
         modelos(sal)
 
@@ -481,6 +535,7 @@ def modelos(sal):
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(f'{sal}/bar-ar.glb'), use_selection=True, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=85)
     bpy.ops.wm.usd_export(filepath=os.path.abspath(f'{sal}/bar-ar.usdz'), selected_objects_only=True, export_materials=True, generate_preview_surface=True,
                           export_textures_mode='NEW', convert_world_material=False, export_lights=False, export_cameras=False, convert_orientation=True, export_global_forward_selection='NEGATIVE_Z', export_global_up_selection='Y', root_prim_path='/bar')
+    mesa(sal)
     print({f: os.path.getsize(f'{sal}/{f}') for f in os.listdir(sal)})
 
 

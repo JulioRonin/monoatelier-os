@@ -8,7 +8,11 @@
   <meta name="description"
     content="Cocinas, vestidores, baños y mobiliario a medida en Ciudad Juárez. Un estudio de diseño con su propio taller: ves tu proyecto en 3D y en tu espacio antes de fabricarlo." />
   <meta name="theme-color" content="#FFFFFF" />
+  <link rel="canonical" href="https://www.monoatelier.org/" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.monoatelier.org/" />
+  <meta property="og:image" content="https://www.monoatelier.org/compartir.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:title" content="Mono Atelier" />
   <meta property="og:description" content="Estudio de diseño y taller de cocinas, vestidores, baños y mobiliario a medida en Ciudad Juárez." />
   <meta property="og:locale" content="es_MX" />
@@ -223,26 +227,44 @@
     <!-- ── Escena 3D ───────────────────────────────────────────────── -->
     <section class="escena" id="escena">
       <div class="escena__cabeza">
-        <h2>Date una vuelta por el bar</h2>
-        <p>Es el proyecto de la portada, recreado en 3D. Gíralo, ábrele las puertas y cámbiale los acabados. Con el
-          teléfono puedes ponerlo en tu propia sala.</p>
+        <h2>Recorre el bar por dentro</h2>
+        <p>Es el proyecto de la portada, recreado en 3D. Te llevamos pieza por pieza; después puedes girarlo, abrirle las
+          puertas y cambiarle los acabados, o ponerlo en tu propia sala con el teléfono.</p>
       </div>
 
-      <div class="visor" data-visor data-modo="modelo">
-        <div class="visor__marco" data-marco tabindex="0" role="application"
-          aria-label="Escena 3D del bar. Arrastra, o usa las flechas izquierda y derecha, para girarla.">
-          <img class="visor__poster" src="./escena/cuadros/16.webp" width="1440" height="900" loading="lazy" data-poster
-            alt="Render del bar: barra de piedra blanca en cascada, contrabarra de madera iluminada y muro de lambrín negro" />
-          <canvas data-lienzo-render hidden></canvas>
-          <p class="visor__aviso" data-aviso role="status">Arrastra para girar</p>
+      <div class="visor" data-visor data-modo="recorrido">
+        <div class="visor__escenario">
+          <div class="visor__marco" data-marco tabindex="0" role="application"
+            aria-label="Escena 3D del bar. Con las flechas izquierda y derecha pasas de parada en el recorrido, o la giras en los otros modos.">
+            <img class="visor__poster" src="./escena/recorrido/conjunto.webp" width="1920" height="1200" loading="lazy" data-poster
+              alt="Render del bar: barra de piedra blanca en cascada, contrabarra de madera iluminada y muro de lambrín negro" />
+            <img class="es-oculto" data-foto-parada alt="" hidden />
+            <canvas data-lienzo-render hidden></canvas>
+            <p class="visor__aviso es-oculto" data-aviso role="status"></p>
+          </div>
+
+          <!-- los textos y las cámaras de cada parada: escena/recorrido.json -->
+          <div class="guia" data-guia>
+            <ol class="guia__puntos" data-guia-puntos></ol>
+            <div class="guia__texto" aria-live="polite">
+              <h3 data-guia-titulo>El conjunto</h3>
+              <p data-guia-texto>Una barra para recibir y una contrabarra para guardar, con el pasillo de trabajo entre las dos.</p>
+            </div>
+            <div class="guia__mandos">
+              <button class="enlace" type="button" data-guia-atras disabled>Anterior</button>
+              <button class="enlace" type="button" data-guia-auto>Reproducir</button>
+              <button class="boton boton--chico" type="button" data-guia-sigue>Siguiente</button>
+            </div>
+          </div>
         </div>
 
         <div class="visor__mandos">
           <div class="mando" role="group" aria-label="Cómo se ve">
-            <button type="button" data-modo-boton="modelo" aria-pressed="true">Interactivo</button>
+            <button type="button" data-modo-boton="recorrido" aria-pressed="true">Recorrido</button>
+            <button type="button" data-modo-boton="modelo" aria-pressed="false">Explorar</button>
             <button type="button" data-modo-boton="render" aria-pressed="false">Hiperrealista</button>
           </div>
-          <div class="visor__ajustes" data-ajustes>
+          <div class="visor__ajustes" data-ajustes hidden>
             <button class="boton boton--linea" type="button" data-puertas aria-pressed="false">Abrir puertas</button>
             <fieldset class="muestras" data-muestras="madera">
               <legend>Madera</legend>
@@ -264,7 +286,7 @@
     <dialog class="dialogo-ar" data-dialogo-ar aria-labelledby="t-ar">
       <h2 id="t-ar">Ábrelo en tu teléfono</h2>
       <div class="dialogo-ar__qr" data-qr></div>
-      <p>Escanea el código con la cámara. El bar aparece en tu sala a tamaño real.</p>
+      <p>Escanea el código con la cámara. Puedes ver el bar a tamaño real en tu sala, o en miniatura sobre la mesa.</p>
       <button class="boton boton--linea" type="button" data-cerrar-ar>Cerrar</button>
     </dialog>
 
@@ -443,8 +465,8 @@
     <section class="campos-color">
       <div class="campo-color campo-color--lavanda" id="miembros">
         <h2>Sigue tu proyecto desde tu cuenta</h2>
-        <p>En qué va tu solicitud, el avance de tu proyecto, tu cotización y tu diseño en 3D. Los beneficios para
-          miembros llegan pronto.</p>
+        <p>Fotos y notas del taller conforme avanza, la fase en que va, tu cotización y tu diseño en 3D. Los beneficios
+          para miembros llegan pronto.</p>
         <div class="campo-color__acciones">
           <a class="boton" href="./cuenta/?modo=crear">Crear mi cuenta</a>
           <a class="enlace" href="./cuenta/">Ya tengo cuenta</a>
@@ -479,7 +501,7 @@
       </div>
       <div>
         <a href="./cuenta/">Mi cuenta</a>
-        <a href="/">Acceso del equipo</a>
+        <a href="https://monoatelieros.vercel.app/">Acceso del equipo</a>
       </div>
       <div>
         <a href="./terminos/">Términos y condiciones</a>

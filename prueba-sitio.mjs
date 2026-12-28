@@ -321,5 +321,79 @@ await db.exec('alter table public.projects drop column quote_id');
 c = await mia(MARIANA);
 ok(c.proyectos.length === 1 && c.proyectos[0].cotizacion === null, 'si la base no tiene quote_id, el portal funciona sin la cotización');
 
+// ── 9. avances con fotos ────────────────────────────────────────────────
+await db.exec('alter table public.projects add column quote_id bigint');
+const avances = readFileSync('supabase/migrations/20261228_avances_y_visitas.sql', 'utf8');
+await db.exec(avances);
+await db.exec(avances); // idempotente
+const P1 = 'd0000000-0000-0000-0000-000000000001', P3 = 'd0000000-0000-0000-0000-000000000003';
+const F1 = `${P1}/a1.jpg`, F2 = `${P1}/oculta.jpg`, F3 = `${P3}/ajena.jpg`;
+for (const f of [F1, F2, F3]) {
+  r = await como('authenticated', JULIO, `insert into storage.objects (bucket_id, name) values ('avances', $1)`, [f]);
+  if (r.error) ok(false, 'el equipo sube fotos: ' + r.error);
+}
+const avance = (p, t, f, v = true) => como('authenticated', JULIO,
+  `insert into public.avances_proyecto (project_id, titulo, nota, fase, fotos, visible) values ($1, $2, 'nota', 'Production', $3, $4) returning id`, [p, t, [f], v]);
+r = await avance(P1, 'Cortamos la madera', F1);
+ok(r.filas?.length === 1, 'el equipo publica un avance con foto' + (r.error ? ': ' + r.error : ''));
+await avance(P1, 'Todavía no enseñar', F2, false);
+await avance(P3, 'De otro cliente', F3);
+c = await mia(MARIANA);
+const suyos = c.proyectos[0].avances;
+ok(c.proyectos[0].id === P1 && suyos.length === 1 && suyos[0].titulo === 'Cortamos la madera' && suyos[0].fotos[0] === F1,
+   'el cliente ve los avances visibles de SU proyecto y nada más: ' + JSON.stringify(suyos.map(a => a.titulo)));
+r = await como('authenticated', MARIANA, `select name from storage.objects where bucket_id = 'avances'`);
+ok(r.filas?.length === 1 && r.filas[0].name === F1, 'y sólo abre esas fotos (ni la oculta ni la ajena): ' + JSON.stringify(r.filas ?? r.error));
+r = await como('authenticated', OTRO, `select name from storage.objects where bucket_id = 'avances'`);
+ok(r.filas?.length === 0, 'un cliente sin ligar no abre ninguna');
+r = await como('anon', null, `select name from storage.objects where bucket_id = 'avances'`);
+ok(r.error || r.filas.length === 0, 'sin sesión tampoco');
+r = await como('authenticated', MARIANA, `insert into storage.objects (bucket_id, name) values ('avances', '${P1}/x.jpg')`);
+ok(r.error, 'un cliente no sube fotos a los avances');
+r = await como('authenticated', MARIANA, `delete from storage.objects where bucket_id = 'avances' returning name`);
+ok(r.error || r.filas.length === 0, 'ni las borra');
+r = await como('authenticated', MARIANA, `insert into public.avances_proyecto (project_id, titulo) values ('${P1}', 'falso')`);
+ok(r.error, 'ni publica avances');
+r = await como('authenticated', MARIANA, 'select * from public.avances_proyecto');
+ok(r.filas?.length === 0, 'ni lee la tabla: todo va por mi_cuenta()');
+await como('authenticated', JULIO, `update public.projects set status = 'Cancelled' where id = $1`, [P1]);
+r = await como('authenticated', MARIANA, `select name from storage.objects where bucket_id = 'avances'`);
+ok(r.filas?.length === 0, 'si el proyecto se cancela, sus fotos dejan de abrirse');
+await como('authenticated', JULIO, `update public.projects set status = 'In Progress' where id = $1`, [P1]);
+
+// ── 10. visitas ─────────────────────────────────────────────────────────
+const V1 = '41111111-2222-4333-8444-555555555555', V2 = '42111111-2222-4333-8444-555555555555';
+const visita = (quien, v, pag, ori = null, disp = 'telefono') =>
+  como(quien ? 'authenticated' : 'anon', quien, 'select public.registrar_visita($1, $2, $3, $4)', [v, pag, ori, disp]);
+r = await visita(null, V1, 'inicio', 'instagram.com');
+ok(!r.error, 'el sitio registra una visita sin sesión' + (r.error ? ': ' + r.error : ''));
+await visita(null, V1, 'inicio');                 // recargó
+await visita(null, V1, 'ar');                     // otra página, misma visita
+await visita(null, V2, 'inicio', 'google.com', 'cualquier cosa');
+await visita(null, V2, 'pagina inventada');
+await visita(JULIO, '43111111-2222-4333-8444-555555555555', 'inicio');
+r = await como('authenticated', JULIO, 'select public.resumen_visitas(7) as v');
+let v = r.filas?.[0]?.v;
+ok(v?.hoy.visitas === 2 && v.hoy.personas === 2 && v.periodo.paginas === 3,
+   'dos personas, dos visitas, tres páginas: recargar no suma y el equipo no cuenta: ' + JSON.stringify(v?.periodo ?? r.error));
+ok(v.por_dia.length === 7 && v.por_dia[6].visitas === 2 && v.por_dia[0].visitas === 0, 'con los 7 días, incluidos los de cero');
+ok(v.origenes.map(o => o.nombre).sort().join() === 'google.com,instagram.com', 'y de dónde llegaron');
+ok(v.dispositivos.find(d => d.nombre === 'computadora')?.vistas === 1, 'un dispositivo inventado cuenta como computadora');
+await db.exec(`update public.visitas_web set creada = creada - interval '40 minutes'`);
+await visita(null, V1, 'inicio');
+v = (await como('authenticated', JULIO, 'select public.resumen_visitas(7) as v')).filas[0].v;
+ok(v.hoy.visitas === 3 && v.hoy.personas === 2, 'si vuelve más tarde es otra visita de la misma persona');
+await db.query(`select set_config('request.headers', '{"user-agent":"Googlebot/2.1"}', false)`);
+await visita(null, '44111111-2222-4333-8444-555555555555', 'inicio');
+await db.query(`select set_config('request.headers', '', false)`);
+v = (await como('authenticated', JULIO, 'select public.resumen_visitas(7) as v')).filas[0].v;
+ok(v.hoy.personas === 2, 'un robot no cuenta');
+r = await como('anon', null, 'select public.resumen_visitas(7)');
+ok(r.error, 'sin sesión no se ven los números');
+r = await como('authenticated', MARIANA, 'select public.resumen_visitas(7)');
+ok(r.error, 'un cliente tampoco');
+r = await como('anon', null, `insert into public.visitas_web (dia, visitante, pagina, dispositivo, nueva) values (now(), '${V1}', 'inicio', 'x', true)`);
+ok(r.error, 'y nadie escribe directo en la tabla');
+
 if (fallas.length) { console.error(`\n✗ ${fallas.length} fallas`); process.exit(1); }
 console.log('\n✓ el sitio sólo puede dejar una solicitud nueva con su foto y leer los precios publicados;\n  un cliente con cuenta ve lo suyo y nada más; leer, atender, ligar y anunciar es del equipo.');

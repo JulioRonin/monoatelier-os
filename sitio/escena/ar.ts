@@ -1,34 +1,22 @@
 /**
  * Realidad aumentada con lo que cada teléfono ya trae, sin instalar nada:
  * Quick Look en iPhone y iPad (USDZ), Scene Viewer en Android (GLB).
+ *
+ * Aquí sólo se averigua con qué se está abriendo. Lanzarla es cosa de la
+ * página /ar/, con enlaces de verdad: un toque directo es lo único que los dos
+ * teléfonos aceptan siempre.
  */
-import glb from './modelos/bar-ar.glb?url';
-import usdz from './modelos/bar-ar.usdz?url';
+export type Aparato = 'ios' | 'android' | 'computadora';
 
-export type Telefono = 'ios' | 'android' | null;
-
-export function telefono(): Telefono {
-    const a = document.createElement('a');
-    if (a.relList?.supports?.('ar')) return 'ios';
-    return /android/i.test(navigator.userAgent) ? 'android' : null;
+export function aparato(ua = navigator.userAgent, puntos = navigator.maxTouchPoints): Aparato {
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && puntos > 1)) return 'ios';   // el iPad dice ser Mac
+    return /Android/i.test(ua) ? 'android' : 'computadora';
 }
 
-export function abrirAR(cual: 'ios' | 'android') {
-    const a = document.createElement('a');
-    if (cual === 'ios') {
-        a.rel = 'ar';
-        a.href = usdz;
-        a.append(document.createElement('img'));      // Quick Look exige una imagen dentro del enlace
-    } else {
-        const archivo = new URL(glb, location.href).href;
-        const respaldo = encodeURIComponent(location.href.split('#')[0]);
-        a.href = `intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(archivo)}`
-            + `&mode=ar_preferred&resizable=false&title=${encodeURIComponent('Bar, Mono Atelier')}`
-            + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
-            + `S.browser_fallback_url=${respaldo};end;`;
-    }
-    a.style.display = 'none';
-    document.body.append(a);
-    a.click();
-    a.remove();
+/** Instagram, Facebook, TikTok y compañía abren las páginas en un navegador
+ *  propio que no sabe lanzar la realidad aumentada. */
+export function navegadorPrestado(ua = navigator.userAgent): boolean {
+    if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest|LinkedInApp|Twitter/i.test(ua)) return true;
+    if (/Android/i.test(ua)) return /; wv\)/.test(ua);
+    return /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua);
 }

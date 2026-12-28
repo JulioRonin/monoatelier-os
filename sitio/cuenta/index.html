@@ -105,7 +105,7 @@
         otra dirección.</p>
       <div class="tarjeta__pie">
         <button class="enlace" type="button" data-salir>Cerrar sesión</button>
-        <a class="boton" href="/">Ir a la plataforma</a>
+        <a class="boton" href="https://monoatelieros.vercel.app/">Ir a la plataforma</a>
       </div>
     </section>
 
@@ -202,6 +202,16 @@
       </section>
     </section>
   </main>
+
+  <dialog class="galeria" data-galeria aria-label="Foto del avance">
+    <img data-galeria-foto alt="" />
+    <div class="galeria__pie">
+      <p data-galeria-texto></p>
+      <button class="enlace" type="button" data-galeria-paso="-1">Anterior</button>
+      <button class="enlace" type="button" data-galeria-paso="1">Siguiente</button>
+      <button class="boton boton--chico" type="button" data-galeria-cerrar>Cerrar</button>
+    </div>
+  </dialog>
 
   <script type="module" src="./cuenta.ts"></script>
 </body>

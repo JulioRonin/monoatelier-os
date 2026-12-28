@@ -8,6 +8,7 @@
 import '@fontsource-variable/jost/wght.css';
 import { iniciarSolicitud } from './solicitud';
 import { iniciarAcordeon, iniciarMovimiento } from './movimiento';
+import { contarVisita } from './visitas';
 
 // ── menú en teléfono ─────────────────────────────────────────────────────
 const boton = document.querySelector<HTMLButtonElement>('[data-menu-boton]');
@@ -57,3 +58,5 @@ if (visor) {
         vigia.observe(visor);
     } else cargar();
 }
+
+contarVisita('inicio');

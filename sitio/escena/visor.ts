@@ -1,24 +1,38 @@
 /**
- * La escena del bar, en dos modos que comparten cámara:
+ * La escena del bar, en tres modos:
  *
+ *   recorrido  la visita guiada: la cámara camina de parada en parada por el
+ *            modelo en vivo y, al llegar, la imagen se vuelve el render de esa
+ *            misma cámara. Paradas, textos y cámaras: recorrido.json
  *   modelo   three.js en vivo: se gira, se abren puertas, se cambian acabados
  *   render   cuadros hechos en Blender (Cycles) sobre el mismo arco; al girar
  *            se pasa de uno a otro, así que lo hiperrealista también se recorre
  *
- * El encuadre sale de camara.json, el mismo que usó Blender: por eso al cambiar
- * de modo el bar no brinca. Todo lo genera sitio/escena/bar.py.
+ * Los encuadres salen de camara.json y recorrido.json, los mismos que usó
+ * Blender: por eso al cambiar de modo el bar no brinca. Todo lo genera sitio/escena/bar.py.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import CAMARA from './modelos/camara.json';
+import PARADAS from './recorrido.json';
 import modeloUrl from './modelos/bar.glb?url';
 import entornoUrl from './modelos/entorno.hdr?url';
-import { abrirAR, telefono } from './ar';
+import { aparato } from './ar';
+import { ligaAR } from '../publico';
 
 const CUADROS = Object.entries(import.meta.glob('./cuadros/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
     .sort(([a], [b]) => a.localeCompare(b)).map(([, url]) => url);
+
+const FOTOS = Object.fromEntries(Object.entries(import.meta.glob('./recorrido/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
+    .map(([ruta, url]) => [ruta.split('/').pop()!.replace('.webp', ''), url]));
+
+type Modo = 'recorrido' | 'modelo' | 'render';
+interface Vista { p: THREE.Vector3; t: THREE.Vector3; fov: number }
+// Blender (Z arriba) → three (Y arriba): (x, y, z) → (x, z, −y)
+const aThree = ([x, y, z]: number[]) => new THREE.Vector3(x, z, -y);
+const PUNTOS: Vista[] = PARADAS.map(p => ({ p: aThree(p.pos), t: aThree(p.objetivo), fov: p.fov }));
 
 const rad = THREE.MathUtils.degToRad;
 const limitar = THREE.MathUtils.clamp;
@@ -32,20 +46,21 @@ export async function montarVisor(visor: HTMLElement) {
     // ── cámara: un ángulo sobre el arco, compartido por los dos modos ──────
     let az = CAMARA.az_min + (CAMARA.az_max - CAMARA.az_min) * 16 / (CAMARA.cuadros - 1);
     let meta = az, impulso = 0, el = CAMARA.elevacion, metaEl = el;
-    let modo: 'modelo' | 'render' = 'modelo';
+    let modo: Modo = 'recorrido';
     let enVista = true, sucio = true;
 
     const decir = (t: string | null) => { if (t) aviso.textContent = t; aviso.classList.toggle('es-oculto', !t); };
 
     // ── arrastre, con inercia corta ────────────────────────────────────────
-    let toque: { x: number; y: number; t: number } | null = null, usado = false;
+    let toque: { x: number; y: number; t: number } | null = null, usado = false, inicioX = 0;
     marco.addEventListener('pointerdown', e => {
         toque = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+        inicioX = e.clientX;
         impulso = 0;
         marco.setPointerCapture(e.pointerId);
     });
     marco.addEventListener('pointermove', e => {
-        if (!toque) return;
+        if (!toque || modo === 'recorrido') return;
         const k = 74 / Math.max(420, marco.clientWidth), dx = (e.clientX - toque.x) * k;
         meta = limitar(meta + dx, CAMARA.az_min, CAMARA.az_max);
         if (modo === 'modelo' && e.pointerType === 'mouse') metaEl = limitar(metaEl + (e.clientY - toque.y) * .06, 1, 26);
@@ -55,13 +70,19 @@ export async function montarVisor(visor: HTMLElement) {
         sucio = true;
     });
     const soltar = () => { toque = null; sucio = true; };
-    marco.addEventListener('pointerup', soltar);
+    marco.addEventListener('pointerup', e => {
+        // en el recorrido, deslizar pasa de parada
+        const dx = e.clientX - inicioX;
+        if (toque && modo === 'recorrido' && Math.abs(dx) > 48) pasar(dx < 0 ? 1 : -1);
+        soltar();
+    });
     marco.addEventListener('pointercancel', soltar);
     marco.addEventListener('dragstart', e => e.preventDefault());
     marco.addEventListener('keydown', e => {
         const paso = { ArrowLeft: -6, ArrowRight: 6 }[e.key];
         if (!paso) return;
         e.preventDefault();
+        if (modo === 'recorrido') { pasar(paso > 0 ? 1 : -1); return; }
         meta = limitar(meta + paso, CAMARA.az_min, CAMARA.az_max);
         usado = true; decir(null); sucio = true;
     });
@@ -116,25 +137,47 @@ export async function montarVisor(visor: HTMLElement) {
         const camara = new THREE.PerspectiveCamera(CAMARA.fov_v, 1.6, .05, 40);
         return { renderer, escena, camara, puertas: [] as { o: THREE.Object3D; abre: number; ang: number }[], abiertas: false };
     }
-    const [ox, oy, oz] = CAMARA.objetivo;
     const encuadrar = () => {
         if (!vivo) return;
         const w = marco.clientWidth, h = marco.clientHeight;
         if (!w || !h) return;
-        // igual que object-fit: cover sobre un cuadro de 1.6: si el marco es más
-        // ancho que el render se recorta arriba y abajo; si es más angosto, a los lados
-        const asp = w / h, t = Math.tan(rad(CAMARA.fov_v) / 2);
-        vivo.camara.fov = asp > CAMARA.aspecto ? THREE.MathUtils.radToDeg(2 * Math.atan(t * CAMARA.aspecto / asp)) : CAMARA.fov_v;
-        vivo.camara.aspect = asp;
-        vivo.camara.updateProjectionMatrix();
+        vivo.camara.aspect = w / h;
         vivo.renderer.setSize(w, h, false);
         sucio = true;
     };
+    const orbita = (): Vista => {
+        const a = rad(az), e = rad(el), d = CAMARA.distancia, [ox, oy, oz] = CAMARA.objetivo;
+        return {
+            p: aThree([ox - d * Math.cos(e) * Math.sin(a), oy - d * Math.cos(e) * Math.cos(a), oz + d * Math.sin(e)]),
+            t: aThree(CAMARA.objetivo), fov: CAMARA.fov_v,
+        };
+    };
+    let cam: Vista = PUNTOS[0];
+    let viaje: { de: Vista; a: () => Vista; t: number; dura: number; fin?: () => void } | null = null;
+    const viajar = (a: () => Vista, dura: number, fin?: () => void) => {
+        sucio = true;
+        if (quieto || !vivo) { viaje = null; cam = a(); fin?.(); return; }
+        viaje = { de: cam, a, t: 0, dura, fin };
+    };
+    const andar = (dt: number) => {
+        if (!viaje) { if (modo !== 'recorrido') cam = orbita(); return; }
+        viaje.t = Math.min(1, viaje.t + dt / viaje.dura);
+        const u = viaje.t, k = u * u * u * (u * (u * 6 - 15) + 10), b = viaje.a();
+        cam = {
+            p: viaje.de.p.clone().lerp(b.p, k), t: viaje.de.t.clone().lerp(b.t, k),
+            fov: THREE.MathUtils.lerp(viaje.de.fov, b.fov, k),
+        };
+        sucio = true;
+        if (u >= 1) { const { fin } = viaje; viaje = null; fin?.(); }
+    };
     const mover = () => {
-        const a = rad(az), e = rad(el), d = CAMARA.distancia;
-        // Blender (Z arriba) → three (Y arriba): (x, y, z) → (x, z, −y)
-        vivo!.camara.position.set(ox - d * Math.cos(e) * Math.sin(a), oz + d * Math.sin(e), -(oy - d * Math.cos(e) * Math.cos(a)));
-        vivo!.camara.lookAt(ox, oz, -oy);
+        const c = vivo!.camara, t = Math.tan(rad(cam.fov) / 2);
+        // igual que object-fit: cover sobre un cuadro de 1.6: si el marco es más
+        // ancho que el render se recorta arriba y abajo; si es más angosto, a los lados
+        c.fov = c.aspect > CAMARA.aspecto ? THREE.MathUtils.radToDeg(2 * Math.atan(t * CAMARA.aspecto / c.aspect)) : cam.fov;
+        c.updateProjectionMatrix();
+        c.position.copy(cam.p);
+        c.lookAt(cam.t);
     };
 
     const materiales: Record<string, THREE.MeshStandardMaterial> = {};
@@ -214,6 +257,7 @@ export async function montarVisor(visor: HTMLElement) {
         renderer.render(escena, vivo.camara);
     }
 
+    let original = true;      // los renders se hicieron con los acabados del proyecto real
     // ── acabados ───────────────────────────────────────────────────────────
     const negativa = (t: THREE.Texture) => {
         // la placa negra es el negativo de la blanca: mismas vetas, al revés
@@ -238,53 +282,141 @@ export async function montarVisor(visor: HTMLElement) {
             materiales.piedra.map = r.value === 'negra' ? piedraNegra : piedraBlanca;
             materiales.piedra.needsUpdate = true;
         }
+        original = !visor.querySelector('[data-muestras] input:checked:not([value="ambar"]):not([value="blanca"])');
         sucio = true;
     }));
 
     const bPuertas = $<HTMLButtonElement>('[data-puertas]');
+    const puertas = (abiertas: boolean) => {
+        if (vivo) vivo.abiertas = abiertas;
+        bPuertas.setAttribute('aria-pressed', String(abiertas));
+        bPuertas.textContent = abiertas ? 'Cerrar puertas' : 'Abrir puertas';
+        sucio = true;
+    };
     bPuertas.addEventListener('click', () => {
         if (!vivo) return;
-        vivo.abiertas = !vivo.abiertas;
-        bPuertas.setAttribute('aria-pressed', String(vivo.abiertas));
-        bPuertas.textContent = vivo.abiertas ? 'Cerrar puertas' : 'Abrir puertas';
+        puertas(!vivo.abiertas);
         if (vivo.abiertas && meta > 62) meta = 50;      // de perfil las puertas taparían el bar
         sucio = true;
     });
 
     // ── cambio de modo ─────────────────────────────────────────────────────
     const botones = visor.querySelectorAll<HTMLButtonElement>('[data-modo-boton]');
-    const cambiar = async (a: 'modelo' | 'render') => {
+    const cambiar = async (a: Modo) => {
+        const antes = modo;
         modo = a;
         visor.dataset.modo = a;
         botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modoBoton === a)));
-        ajustes.hidden = a === 'render';
-        if (a === 'render') {
+        ajustes.hidden = a !== 'modelo';
+        guia.hidden = a !== 'recorrido';
+        if (a !== 'render') lienzo.classList.add('es-oculto');
+        if (a === 'recorrido') {
+            decir(null);
+            irA(parada);
+        } else if (a === 'modelo') {
+            pausar();
+            quitarFoto();
+            if (antes === 'recorrido') { puertas(false); viajar(orbita, 1.3); }
+            decir(usado ? null : 'Arrastra para girar');
+        } else {
+            pausar();
             metaEl = CAMARA.elevacion;            // los cuadros se hicieron a esta altura
             if (!fotos[indice()]) decir('Cargando el render…');
             try { await pedirFoto(indice()); } catch { decir('El render no cargó. Vuelve a intentarlo.'); return; }
             if (modo !== 'render') return;
+            viaje = null;
             pintarRender();
             lienzo.hidden = false;
             lienzo.classList.remove('es-oculto');
+            quitarFoto();
             decir(usado ? null : 'Arrastra para girar');
             pedirTodas();
-        } else {
-            lienzo.classList.add('es-oculto');
         }
         sucio = true;
     };
-    botones.forEach(b => b.addEventListener('click', () => cambiar(b.dataset.modoBoton as 'modelo' | 'render')));
+    botones.forEach(b => b.addEventListener('click', () => { if (b.dataset.modoBoton !== modo) cambiar(b.dataset.modoBoton as Modo); }));
+
+    // ── recorrido guiado ───────────────────────────────────────────────────
+    const guia = $('[data-guia]'), foto = $<HTMLImageElement>('[data-foto-parada]');
+    const bAuto = $<HTMLButtonElement>('[data-guia-auto]'), bAtras = $<HTMLButtonElement>('[data-guia-atras]'), bSigue = $<HTMLButtonElement>('[data-guia-sigue]');
+    const puntos = PARADAS.map((p, i) => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', `${i + 1} de ${PARADAS.length}: ${p.titulo}`);
+        b.addEventListener('click', () => { pausar(); irA(i); });
+        li.append(b);
+        return li;
+    });
+    $('[data-guia-puntos]').replaceChildren(...puntos);
+    const ESPERA = 7;                       // segundos en cada parada cuando avanza solo
+    let parada = 0, auto = false, espera = 0;
+
+    const pintarGuia = () => {
+        const p = PARADAS[parada];
+        $('[data-guia-titulo]').textContent = p.titulo;
+        $('[data-guia-texto]').textContent = p.texto;
+        puntos.forEach((li, i) => {
+            li.classList.toggle('es-vista', i < parada);
+            (li.firstChild as HTMLElement).toggleAttribute('aria-current', i === parada);
+        });
+        bAtras.disabled = parada === 0;
+        bSigue.textContent = parada === PARADAS.length - 1 ? 'Volver al inicio' : 'Siguiente';
+        visor.dataset.parada = p.clave;
+    };
+    const pintarAuto = () => {
+        bAuto.textContent = auto ? 'Pausar' : 'Reproducir';
+        guia.classList.toggle('es-auto', auto);
+    };
+    const pausar = () => { auto = false; espera = 0; pintarAuto(); };
+    bAuto.addEventListener('click', () => {
+        if (auto) { pausar(); return; }
+        auto = true; espera = 0; pintarAuto();
+        irA(parada === PARADAS.length - 1 ? 0 : parada + 1);
+    });
+    const pasar = (n: number) => {
+        pausar();
+        irA(n > 0 ? (parada + 1) % PARADAS.length : Math.max(0, parada - 1));
+    };
+    bAtras.addEventListener('click', () => pasar(-1));
+    bSigue.addEventListener('click', () => pasar(1));
+
+    const quitarFoto = () => { foto.classList.add('es-oculto'); delete visor.dataset.foto; };
+    const bajarFoto = async (i: number) => { const im = new Image(); im.src = FOTOS[PARADAS[i].clave]; await im.decode(); };
+    /** Ya en su lugar: la imagen en vivo se vuelve el render de esa cámara. */
+    const llegar = async (i: number) => {
+        espera = 0;
+        if (vivo && !original) return;      // con otros acabados se queda en vivo
+        try { await bajarFoto(i); } catch { return; }
+        if (modo !== 'recorrido' || parada !== i || viaje) return;
+        foto.src = FOTOS[PARADAS[i].clave];
+        foto.alt = `Render del bar: ${PARADAS[i].titulo.toLowerCase()}`;
+        foto.hidden = false;
+        await foto.decode().catch(() => { });
+        if (modo !== 'recorrido' || parada !== i || viaje) return;
+        foto.classList.remove('es-oculto');
+        visor.dataset.foto = PARADAS[i].clave;
+        bajarFoto((i + 1) % PARADAS.length).catch(() => { });
+    };
+    const irA = (i: number) => {
+        parada = i;
+        pintarGuia();
+        if (vivo && !quieto) quitarFoto();
+        puertas(PARADAS[i].puertas);
+        const lejos = cam.p.distanceTo(PUNTOS[i].p);
+        viajar(() => PUNTOS[i], limitar(1.2 + lejos * .35, 1.4, 2.8), () => llegar(i));
+    };
 
     // ── realidad aumentada ─────────────────────────────────────────────────
     const dialogo = document.querySelector<HTMLDialogElement>('[data-dialogo-ar]');
     $('[data-ar]').addEventListener('click', async () => {
-        const t = telefono();
-        if (t) { abrirAR(t); return; }
+        pausar();
+        // en el teléfono, a la página que lanza la cámara con un toque directo
+        if (aparato() !== 'computadora') { location.href = new URL('./ar/', location.href.split(/[?#]/)[0]).href; return; }
         if (!dialogo) return;
         const caja = dialogo.querySelector<HTMLElement>('[data-qr]')!;
         if (!caja.childElementCount) {
             const { default: QR } = await import('qrcode');
-            const liga = new URL('./ar/', location.href.split(/[?#]/)[0]).href;
+            const liga = ligaAR();
             caja.innerHTML = await QR.toString(liga, { type: 'svg', margin: 0, color: { dark: '#0C0431', light: '#FFFFFF' } });
             caja.dataset.liga = liga;
         }
@@ -305,6 +437,9 @@ export async function montarVisor(visor: HTMLElement) {
         const dt = Math.min(1, (ahora - antes) / 1000);
         antes = ahora;
         if (!enVista || document.hidden) { seguido = false; return; }
+        if (modo === 'recorrido' && auto && !viaje && (espera += Math.min(dt, .5)) > ESPERA) {
+            if (parada < PARADAS.length - 1) irA(parada + 1); else pausar();
+        }
         const avance = (ritmo: number) => quieto ? 1 : 1 - Math.exp(-dt * ritmo);
         if (!toque && Math.abs(impulso) > .01) {
             const n = dt * 60;
@@ -323,14 +458,15 @@ export async function montarVisor(visor: HTMLElement) {
             p.o.rotation.y = p.ang;
             sucio = true;
         }
+        andar(dt);
         if (!sucio) {
             seguido = false; lentos = 0;
             // ya nada se mueve: se repinta una vez con toda la nitidez
-            if (escala < 1 && modo === 'modelo' && !toque) { nitidez(1); vivo?.renderer.render(vivo.escena, vivo.camara); }
+            if (escala < 1 && modo !== 'render' && !toque) { nitidez(1); vivo?.renderer.render(vivo.escena, vivo.camara); }
             return;
         }
         // si no da los 24 cuadros por segundo, se mueve con menos resolución
-        if (seguido && modo === 'modelo' && dt > .042) { if (++lentos >= 3 && escala > .45) { nitidez(escala * .72); lentos = 0; } }
+        if (seguido && modo !== 'render' && dt > .042) { if (++lentos >= 3 && escala > .45) { nitidez(escala * .72); lentos = 0; } }
         else lentos = 0;
         seguido = true;
         sucio = false;
@@ -344,18 +480,23 @@ export async function montarVisor(visor: HTMLElement) {
     try {
         await cargarModelo();
         vivo!.renderer.domElement.classList.remove('es-oculto');
+        // los renders van encima del modelo
+        marco.append(foto, lienzo, aviso);
+        pintarGuia();
+        await llegar(0);
         poster.classList.add('es-oculto');
-        // el render va encima del modelo
-        marco.append(lienzo, aviso);
-        decir('Arrastra para girar');
+        decir(null);
+        auto = !quieto; pintarAuto();
         visor.dataset.listo = '';
     } catch (e) {
         // sin WebGL (o sin red) queda lo hiperrealista, que son imágenes
         console.warn('El modelo en vivo no está disponible:', e);
         vivo = null;
-        marco.append(lienzo, aviso);
+        marco.append(foto, lienzo, aviso);
         botones.forEach(b => { if (b.dataset.modoBoton === 'modelo') b.disabled = true; });
-        await cambiar('render');
+        await cambiar('recorrido');
+        poster.classList.add('es-oculto');
+        visor.dataset.listo = '';
     }
     requestAnimationFrame(cuadro);
 }

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../lib/api';
+import AvancesProyecto from '../components/AvancesProyecto';
 import { Project, Client, ProjectStatus, PhaseEnum, TeamMember, User } from '../types';
-import { ArrowLeft, Calendar, DollarSign, Upload, Save, MapPin, User as UserIcon, Users, CheckCircle, Trash2, Edit2, X } from 'lucide-react';
+import { ArrowLeft, Calendar, DollarSign, Save, MapPin, User as UserIcon, Users, CheckCircle, Trash2, Edit2, X } from 'lucide-react';
 
 interface ProjectDetailsProps {
     projectId: string;
@@ -102,20 +103,6 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ projectId, onBack, user
         } catch (e: any) {
             console.error("Error saving project:", e);
             alert(`Failed to save changes: ${e.message}`);
-        }
-    };
-
-    const handleUpload = async () => {
-        const url = prompt("Enter image URL:");
-        if (url && project) {
-            const newGallery = [...gallery, url];
-            setGallery(newGallery);
-            try {
-                await api.updateProject(projectId, { docsUrl: newGallery });
-            } catch (e) {
-                console.error("Failed to save image", e);
-                alert("Failed to save image.");
-            }
         }
     };
 
@@ -699,28 +686,20 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ projectId, onBack, user
                 )
             }
 
-            {/* Gallery / Updates Section */}
+            <AvancesProyecto projectId={projectId} projectName={project.name} faseActual={phase} client={client} />
+
+            {/* Fotos que se pegaron por URL antes de los avances: se conservan, ya no se agregan aquí */}
+            {gallery.length > 0 && (
             <div className="bg-white dark:bg-gray-800 p-8 border border-gray-100 dark:border-gray-700">
                 <div className="flex justify-between items-end mb-8">
                     <div>
-                        <h3 className="font-serif text-3xl dark:text-white mb-2">Visual Updates</h3>
-                        <p className="text-xs text-gray-400 font-mono">SITE PROGRESS LOG</p>
+                        <h3 className="font-serif text-3xl dark:text-white mb-2">Fotos anteriores</h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">Sólo las ve el equipo</p>
                     </div>
-                    <p className="text-[10px] uppercase tracking-widest text-gray-400">{gallery.length} Images Uploaded</p>
+                    <p className="text-[10px] uppercase tracking-widest text-gray-400">{gallery.length} fotos</p>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {/* Upload Button */}
-                    <button
-                        onClick={handleUpload}
-                        className="aspect-square border-2 border-dashed border-gray-200 dark:border-gray-600 flex flex-col items-center justify-center gap-4 hover:border-primary dark:hover:border-white hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all group"
-                    >
-                        <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center group-hover:bg-white dark:group-hover:bg-gray-600 transition-colors">
-                            <Upload size={20} className="text-gray-400 group-hover:text-primary dark:text-gray-300 dark:group-hover:text-white" />
-                        </div>
-                        <span className="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Upload Photo</span>
-                    </button>
-
                     {/* Images */}
                     {gallery.map((url, index) => (
                         <div key={index} className="aspect-square relative group overflow-hidden bg-gray-100">
@@ -743,6 +722,7 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ projectId, onBack, user
                     ))}
                 </div>
             </div>
+            )}
         </div >
     );
 };

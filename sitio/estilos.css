@@ -186,6 +186,30 @@ h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.1; letter-spacing: 
 .visor__marco > img, .visor__marco > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .6s; }
 .visor__marco > canvas[hidden] { display: none; }
 .visor__marco .es-oculto { opacity: 0; pointer-events: none; }
+.visor__escenario { position: relative; }
+.visor[data-modo="recorrido"] .visor__marco { cursor: default; }
+/* la guía es un plano blanco apoyado en la esquina, como una ficha de sala. No es
+   100% opaca a propósito: siéndolo, Chrome llega a no pintar el pedazo de lienzo
+   que cree tapado, y se equivoca de pedazo */
+.guia { position: absolute; left: var(--margen); bottom: clamp(18px, 2.4vw, 36px); width: min(410px, calc(100% - 2 * var(--margen))); background: rgb(255 255 255 / .995); color: var(--tinta); padding: 26px 28px 22px; display: grid; gap: 16px; }
+.guia[hidden] { display: none; }
+.guia__puntos { display: flex; gap: 6px; margin: -10px 0; }
+.guia__puntos li { flex: 1; }
+.guia__puntos button { display: block; width: 100%; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.guia__puntos button::before, .guia__puntos button::after { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 4px; background: var(--gris); }
+.guia__puntos button:hover::before { background: var(--lavanda-2); }
+.guia__puntos .es-vista button::before { background: var(--tinta); }
+.guia__puntos button::after { background: var(--tinta); transform: scaleX(0); transform-origin: 0 50%; }
+.guia__puntos button[aria-current]::after { transform: none; }
+.guia.es-auto .guia__puntos button[aria-current]::after { animation: llenar 9s linear both; }
+@keyframes llenar { from { transform: scaleX(0); } }
+.guia__texto { min-height: 8.6em; }
+.guia__texto h3 { margin-bottom: 8px; }
+.guia__texto p { line-height: 1.45; color: var(--tinta-2); }
+.guia__mandos { display: flex; align-items: center; gap: 20px; }
+.guia__mandos .enlace { font-size: 1rem; }
+.guia__mandos .enlace[disabled] { opacity: .35; cursor: default; }
+.guia__mandos .boton { margin-left: auto; }
 .visor__aviso { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: #fff; color: var(--tinta); padding: 8px 18px; border-radius: 99px; font-size: 1rem; line-height: 1.3; pointer-events: none; transition: opacity .4s; max-width: calc(100% - 36px); text-align: center; }
 .visor__aviso.es-oculto { opacity: 0; }
 .visor__mandos { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 32px; padding: 24px var(--margen) clamp(36px, 5vw, 72px); }
@@ -215,12 +239,24 @@ h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.1; letter-spacing: 
 
 /* página de realidad aumentada (la del código QR) */
 .ar { min-height: 100svh; background: var(--tinta); color: #fff; display: flex; flex-direction: column; }
-.ar__foto { flex: 1 1 46svh; min-height: 0; position: relative; }
+.ar__foto { flex: 1 1 44svh; min-height: 260px; position: relative; background: #d9d9dc; }
 .ar__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ar__texto { padding: 32px var(--margen) 40px; display: grid; gap: 18px; justify-items: start; }
+.ar__foto model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; --progress-bar-color: transparent; --poster-color: transparent; }
+.ar__texto { padding: 28px var(--margen) 36px; display: grid; gap: 18px; justify-items: start; }
+.ar__texto > div { display: grid; gap: 18px; justify-items: start; }
 .ar__texto h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); line-height: 1; letter-spacing: -.035em; }
 .ar__texto p { max-width: 32em; color: #DAD8E8; }
 .ar__texto .enlace { color: #fff; }
+.ar__texto .boton img { margin-right: 10px; }
+.ar__texto .ar__falla { background: var(--mostaza); color: var(--tinta); padding: 14px 18px; }
+.ar__qr { width: 200px; background: #fff; padding: 16px; }
+.tamano { display: flex; background: #2A2155; border-radius: 99px; padding: 4px; }
+.tamano legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tamano label { position: relative; cursor: pointer; }
+.tamano input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.tamano span { display: flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 99px; font-weight: 500; }
+.tamano input:checked + span { background: #fff; color: var(--tinta); }
+.tamano input:focus-visible + span { outline: 3px solid var(--mostaza); outline-offset: 2px; }
 
 /* ── Servicios ──────────────────────────────────────────────────────── */
 
@@ -425,6 +461,28 @@ h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.1; letter-spacing: 
 .cotizacion__total { text-align: right; padding: 14px; font-size: 1.125rem; font-weight: 500; background: var(--blanco); }
 .cotizacion .mono { color: var(--tinta-2); margin-top: 12px; }
 
+/* avances: la fecha a la izquierda, lo que pasó a la derecha */
+.avances { display: grid; gap: 22px; justify-items: start; }
+.avances h4 { font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.1; }
+.avances__lista { width: 100%; display: grid; gap: 4px; }
+.avance { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 3fr); gap: 10px clamp(18px, 3vw, 48px); background: var(--blanco); padding: clamp(18px, 2.2vw, 30px); }
+.avance__fecha { color: var(--tinta-2); }
+.avance h5 { margin: 0; font-size: 1.3rem; font-weight: 500; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.avance__nota { margin-top: 8px; max-width: 40em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.avance__fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 45%), 1fr)); gap: 4px; margin-top: 18px; }
+.avance__fotos--una { grid-template-columns: minmax(0, 560px); }
+.avance__fotos button { padding: 0; border: 0; background: var(--gris); aspect-ratio: 4 / 3; cursor: zoom-in; overflow: hidden; }
+.avance__fotos button[disabled] { cursor: default; }
+.avance__fotos img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--curva); }
+.avance__fotos button:hover img { transform: scale(1.04); }
+.galeria { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: var(--tinta); color: #fff; }
+.galeria[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.galeria > img { width: 100%; height: 100%; object-fit: contain; }
+.galeria__pie { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; padding: 16px var(--margen); }
+.galeria__pie p { margin-right: auto; }
+.galeria__pie .boton { background: #fff; color: var(--tinta); border-color: #fff; }
+.galeria__pie .boton:hover { background: var(--mostaza); border-color: var(--mostaza); }
+
 /* ── Tablet y teléfono ──────────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
@@ -461,9 +519,13 @@ h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.1; letter-spacing: 
 
   .escena__cabeza { grid-template-columns: 1fr; }
   .visor__marco { height: 112vw; max-height: 74svh; }
+  /* en el teléfono la ficha va debajo de la imagen: encima la taparía */
+  .guia { position: static; width: auto; padding: 20px var(--margen) 22px; }
+  .guia__texto { min-height: 7.6em; }
+  .avance { grid-template-columns: 1fr; }
   .visor__mandos { flex-direction: column; align-items: stretch; }
   .visor__mandos > :last-child { margin-left: 0; }
-  .mando button { flex: 1; }
+  .mando button { flex: 1; padding: 0 10px; }
   .servicios li a { grid-template-columns: 1fr; }
   .cotizar, .campos-color, .cuenta__acceso, .panel__bloque--dos { grid-template-columns: 1fr; }
   .cotizar__texto { position: static; }
