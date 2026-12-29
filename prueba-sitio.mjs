@@ -361,6 +361,29 @@ r = await como('authenticated', MARIANA, `select name from storage.objects where
 ok(r.filas?.length === 0, 'si el proyecto se cancela, sus fotos dejan de abrirse');
 await como('authenticated', JULIO, `update public.projects set status = 'In Progress' where id = $1`, [P1]);
 
+// ── 9b. opciones por tipo de proyecto ───────────────────────────────────
+const detalles = readFileSync('supabase/migrations/20261229_detalles_solicitud.sql', 'utf8');
+await db.exec(detalles);
+await db.exec(detalles); // idempotente
+const D1 = '51111111-2222-4333-8444-555555555555', D2 = '52111111-2222-4333-8444-555555555555',
+      D3 = '53111111-2222-4333-8444-555555555555';
+await db.exec(`update public.projects set quote_id = 1 where id = '${P1}'`);
+const PIDE = { forma: 'l', lleva: ['isla', 'torre_horno'], material: 'madera' };
+r = await como('anon', null, ...insertar(D1, { detalles: JSON.stringify(PIDE) }));
+ok(!r.error, 'el sitio guarda las opciones del proyecto' + (r.error ? ': ' + r.error : ''));
+r = await como('anon', null, ...insertar(D3));
+ok(!r.error, 'y una solicitud sin opciones sigue entrando');
+r = await como('anon', null, ...insertar(D2, { detalles: JSON.stringify(['x']) }));
+ok(r.error, 'las opciones tienen que ser un objeto');
+r = await como('anon', null, ...insertar(D2, { detalles: JSON.stringify({ x: 'y'.repeat(1600) }) }));
+ok(r.error, 'y no más grandes que el formulario');
+r = await como('authenticated', MARIANA, ...insertar(D2, { detalles: JSON.stringify(PIDE) }));
+c = await mia(MARIANA);
+ok(!r.error && JSON.stringify(c.solicitudes.find(x => x.id === D2)?.detalles.lleva) === '["isla","torre_horno"]', 'el cliente ve en su cuenta lo que pidió');
+ok(c.proyectos[0].avances?.length === 1 && c.proyectos[0].cotizacion && !c.solicitudes.some(x => x.id === D1), 'y mi_cuenta() conserva avances y cotización, sin enseñar lo de otros');
+r = await como('authenticated', JULIO, 'select detalles, estimado_desde::float d from public.solicitudes_web where id = $1', [D1]);
+ok(r.filas?.[0]?.detalles.material === 'madera' && r.filas[0].d === 9120, 'el equipo las ve; el estimado sigue siendo el básico');
+
 // ── 10. visitas ─────────────────────────────────────────────────────────
 const V1 = '41111111-2222-4333-8444-555555555555', V2 = '42111111-2222-4333-8444-555555555555';
 const visita = (quien, v, pag, ori = null, disp = 'telefono') =>

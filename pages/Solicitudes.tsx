@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { SolicitudWeb, EstadoSolicitud } from '../types';
+import { listaDetalles, aparteDe, enLista } from '../sitio/detalles';
 import VisitasSitio from '../components/VisitasSitio';
 import { Inbox, MessageCircle, Mail, Image as ImageIcon, RefreshCw, Loader2 } from 'lucide-react';
 
@@ -42,6 +43,10 @@ const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-MX');
 const fecha = (iso: string) => new Date(iso).toLocaleString('es-MX', {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
+
+/** Lo que pidió y no está en el precio básico que vio. */
+const porCotizar = (s: SolicitudWeb) =>
+    [...aparteDe(s.tipo, s.detalles), ...(s.detalles?.material === 'madera' ? ['madera'] : [])];
 
 const Solicitudes: React.FC = () => {
     const [solicitudes, setSolicitudes] = useState<SolicitudWeb[]>([]);
@@ -201,12 +206,24 @@ const Solicitudes: React.FC = () => {
                                 </div>
                             </dl>
 
+                            {listaDetalles(s.tipo, s.detalles).length > 0 && (
+                                <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-sm" data-detalles>
+                                    {listaDetalles(s.tipo, s.detalles).map(([nombre, v]) => (
+                                        <div key={nombre}>
+                                            <dt className="text-[10px] uppercase tracking-widest text-gray-400">{nombre}</dt>
+                                            <dd className="dark:text-gray-200">{v}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            )}
+
                             {s.estimadoDesde !== null && (
                                 <p className="mt-4 text-sm dark:text-gray-200" data-estimado-visto>
-                                    <span className="text-[10px] uppercase tracking-widest text-gray-400 block">Estimado que vio en el sitio</span>
+                                    <span className="text-[10px] uppercase tracking-widest text-gray-400 block">Precio básico en MDF que vio en el sitio</span>
                                     {s.estimadoHasta
                                         ? `Entre ${pesos(s.estimadoDesde)} y ${pesos(s.estimadoHasta)} MXN + IVA`
                                         : `Desde ${pesos(s.estimadoDesde)} MXN + IVA`}
+                                    {porCotizar(s).length > 0 && `. Falta cotizar aparte: ${enLista(porCotizar(s))}.`}
                                 </p>
                             )}
 

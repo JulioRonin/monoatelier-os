@@ -24,7 +24,8 @@ un poco de TypeScript.
 | Realidad aumentada y la página del código QR | `sitio/escena/ar.ts`, `sitio/ar/` |
 | El bar en 3D: modelo, texturas y renders | `sitio/escena/bar.py`, `sitio/escena/texturas.py` |
 | Fotos de obra y acercamientos | `sitio/proyectos/revelar.py` |
-| Solicitud de cotización en 4 pasos, con foto de referencia | `sitio/solicitud.ts` |
+| Solicitud de cotización, con foto de referencia (la misma en la portada y en Mi cuenta) | `sitio/formulario.html`, `sitio/solicitud.ts` |
+| Preguntas por tipo de proyecto y qué se cotiza aparte | `sitio/detalles.ts`, `supabase/migrations/20261229_detalles_solicitud.sql` |
 | Cotización estimada: precios públicos y cálculo | `sitio/estimador.ts`, `supabase/migrations/20261218_estimador_web.sql` |
 | Dónde se deciden los precios públicos | plataforma → **Precios → Estimador del sitio** (`components/EstimadorSitio.tsx`) |
 | Cuenta de cliente: registro, entrada y panel | `sitio/cuenta/` |
@@ -121,6 +122,15 @@ estimada: *"Desde $9,120 MXN + IVA — 3.2 m × $2,850 por metro lineal"*.
   funciona igual.
 - El estimado que vio el cliente queda guardado en su solicitud y aparece en
   su tarjeta. Lo calcula la base al guardar, no el navegador.
+
+- Se anuncia como **precio básico en MDF, con herrajes comunes**, y sin cubierta
+  en cocinas y baños. La madera siempre sale como "se cotiza aparte".
+- Cada espacio tiene sus preguntas (isla, torre para horno, fondo, vestidor…).
+  No cambian la cifra: lo que no entra en el básico se le dice al cliente en el
+  estimado y al equipo en Solicitudes ("Falta cotizar aparte: …"). La lista y
+  qué cuenta como "aparte" están en `sitio/detalles.ts`.
+- Las respuestas se guardan en `solicitudes_web.detalles`. Sin la migración
+  `20261229_detalles_solicitud.sql` llegan escritas en la descripción.
 
 Para activarla: corre `supabase/migrations/20261218_estimador_web.sql` y
 publica los tipos que quieras desde Precios.

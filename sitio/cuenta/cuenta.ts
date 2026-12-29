@@ -13,6 +13,8 @@
 import '@fontsource-variable/jost/wght.css';
 import { sb } from './cliente';
 import { pendientes, olvidarPendientes } from '../sesion';
+import { iniciarSolicitud } from '../solicitud';
+import { listaDetalles, type Detalles } from '../detalles';
 import { contarVisita } from '../visitas';
 
 // ── tipos de lo que entrega mi_cuenta() ──────────────────────────────────
@@ -21,6 +23,7 @@ interface SolicitudMia {
     largo_m: number | null; alto_m: number | null; sin_medidas: boolean;
     estado: 'nueva' | 'contactada' | 'cotizada' | 'descartada';
     estimado_desde: number | null; estimado_hasta: number | null;
+    detalles?: Detalles | null;           // desde la migración 20261229
 }
 interface Partida { description?: string; quantity?: number; unitPrice?: number }
 interface Avance { id: string; fecha: string; titulo: string; nota: string | null; fase: string | null; fotos: string[] }
@@ -127,7 +130,7 @@ function pintarSolicitudes(lista: SolicitudMia[]) {
         const vacio = el('div', 'panel__vacio');
         vacio.append(el('p', '', 'Aún no tienes solicitudes. Cuéntanos tu proyecto y aquí verás en qué va.'));
         const a = el('a', 'enlace', 'Cotizar un proyecto');
-        a.href = '../#cotizar';
+        a.href = '#cotizar';
         vacio.append(a);
         caja.append(vacio);
         return;
@@ -142,11 +145,13 @@ function pintarSolicitudes(lista: SolicitudMia[]) {
         const medidas = s.sin_medidas ? 'Medidas por confirmar'
             : [s.largo_m && `${s.largo_m} m de largo`, s.alto_m && `${s.alto_m} m de alto`].filter(Boolean).join(', ');
         if (medidas) cabeza.append(el('p', 'fila__dato', medidas));
+        const opciones = listaDetalles(s.tipo, s.detalles).map(([n, v]) => `${n}: ${v.toLowerCase().replace(/\bmdf\b/, 'MDF')}`);
+        if (opciones.length) cabeza.append(el('p', 'fila__dato', opciones.join('. ') + '.'));
         li.append(cabeza);
 
         const dinero = el('div', 'fila__dinero');
         if (s.estimado_desde !== null) {
-            dinero.append(el('p', 'mono', 'Inversión estimada'));
+            dinero.append(el('p', 'mono', 'Precio básico en MDF'));
             dinero.append(el('p', 'fila__cifra', s.estimado_hasta
                 ? `Entre ${pesos(s.estimado_desde)} y ${pesos(s.estimado_hasta)} MXN + IVA`
                 : `Desde ${pesos(s.estimado_desde)} MXN + IVA`));
@@ -340,7 +345,44 @@ function pintarPanel(c: MiCuenta) {
     (datos.elements.namedItem('telefono') as HTMLInputElement).value = perfil.telefono ?? '';
     pintarProyectos(c.proyectos ?? [], perfil.vinculada);
     pintarSolicitudes(c.solicitudes ?? []);
-    mostrar('panel');
+}
+
+// ── cotizar sin salir de la cuenta ───────────────────────────────────────
+// La vista sigue al hash (#cotizar), así el botón "atrás" del teléfono regresa
+// al panel y no al sitio.
+let abierta: MiCuenta | null = null;
+let cotizador: ReturnType<typeof iniciarSolicitud> | null = null;
+
+function abrirPanel(c: MiCuenta) {
+    const entro = !abierta;
+    abierta = c;
+    pintarPanel(c);
+    if (entro) cotizador?.reiniciar();     // otra persona en el mismo navegador
+    segunHash();
+}
+
+function segunHash() {
+    if (!abierta?.perfil) return;
+    if (location.hash !== '#cotizar') {
+        mostrar('panel');
+        if (location.hash === '#solicitudes') $('#t-solicitudes').scrollIntoView();
+        return;
+    }
+    if (!cotizador) {
+        cotizador = iniciarSolicitud($<HTMLFormElement>('form[data-solicitud]'), {
+            contacto: () => ({
+                nombre: abierta?.perfil?.nombre ?? '',
+                telefono: abierta?.perfil?.telefono ?? '',
+                correo: abierta?.perfil?.correo ?? '',
+            }),
+            alGuardar: async () => {
+                const r = await sb!.rpc('mi_cuenta');
+                if (!r.error && (r.data as MiCuenta | null)?.perfil) { abierta = r.data as MiCuenta; pintarPanel(abierta); }
+            },
+        });
+    } else if (cotizador.enviada()) cotizador.reiniciar();
+    else cotizador.ponerContacto();
+    mostrar('cotizar');
 }
 
 // ── sesión ───────────────────────────────────────────────────────────────
@@ -387,7 +429,7 @@ async function abrirCuenta() {
             }
         }
         error('panel', null);
-        pintarPanel(cuenta);
+        abrirPanel(cuenta);
     } catch (e: any) {
         console.error('No se pudo abrir la cuenta:', e);
         if (document.querySelector<HTMLElement>('[data-vista="panel"]')!.hidden) mostrar('acceso');
@@ -399,6 +441,7 @@ async function abrirCuenta() {
 }
 
 function iniciar() {
+    window.addEventListener('hashchange', segunHash);
     contarVisita('cuenta');
     const g = $<HTMLDialogElement>('[data-galeria]');
     g.addEventListener('click', e => {
@@ -512,7 +555,7 @@ function iniciar() {
             if (r.error) { error(clave, r.error.message || 'No se guardó. Inténtalo otra vez.'); return; }
             // el nombre también va en la sesión: la portada lo usa para rellenar la solicitud
             cliente.auth.updateUser({ data: { nombre, telefono } }).catch(() => {});
-            pintarPanel(r.data as MiCuenta);
+            abrirPanel(r.data as MiCuenta);
             if (!pideAceptar) {
                 const ok = $('[data-datos-ok]');
                 ok.hidden = false;
@@ -537,10 +580,14 @@ function iniciar() {
     cliente.auth.onAuthStateChange(evento => {
         // nada de llamadas a Supabase dentro del aviso: se difieren
         if (evento === 'PASSWORD_RECOVERY') { recuperando = true; setTimeout(() => mostrar('clave'), 0); }
-        else if (evento === 'SIGNED_OUT') setTimeout(() => mostrar('acceso'), 0);
-        // supabase-js repite SIGNED_IN al volver a la pestaña: si el panel ya
-        // está abierto no se repinta, para no borrar lo que se esté escribiendo
-        else if (evento === 'SIGNED_IN' && !recuperando && $('[data-vista="panel"]').hidden) setTimeout(abrirCuenta, 0);
+        else if (evento === 'SIGNED_OUT') {
+            abierta = null;
+            cotizador?.reiniciar();
+            setTimeout(() => mostrar('acceso'), 0);
+        }
+        // supabase-js repite SIGNED_IN al volver a la pestaña: si la cuenta ya
+        // está abierta no se repinta, para no borrar lo que se esté escribiendo
+        else if (evento === 'SIGNED_IN' && !recuperando && !abierta) setTimeout(abrirCuenta, 0);
     });
     cliente.auth.getSession().then(({ data: { session } }) => {
         if (recuperando) { mostrar(session ? 'clave' : 'acceso'); return; }

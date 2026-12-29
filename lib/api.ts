@@ -1263,6 +1263,7 @@ export const api = {
             etapa: d.etapa,
             inversion: d.inversion,
             descripcion: d.descripcion || '',
+            detalles: d.detalles ?? null,
             fotoPath: d.foto_path,
             nombre: d.nombre,
             telefono: d.telefono,
