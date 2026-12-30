@@ -441,6 +441,8 @@ export interface SolicitudWeb {
   etapa: 'obra_nueva' | 'remodelacion' | 'habitado' | null;
   inversion: 'hasta_100' | '100_250' | '250_500' | 'mas_500' | null;
   descripcion: string;
+  /** opciones por tipo de espacio (sitio/detalles.ts); null antes de 20261229 */
+  detalles: Record<string, string | string[]> | null;
   /** ruta en el bucket privado 'solicitudes'; se abre con URL firmada */
   fotoPath: string | null;
   nombre: string;
@@ -463,6 +465,25 @@ export interface PrecioEstimador {
   incluye: string;
   activo: boolean;
   actualizado?: string;
+}
+
+/** Proyecto que un carpintero mandó desde /fabricantes/ (tabla proyectos_fabricante). */
+export interface ProyectoFabricante {
+  id: string;
+  creado: string;
+  /** null cuando sólo mandó su croquis */
+  proyecto: import('./lib/fabrica/motor').Proyecto | null;
+  servicios: import('./lib/fabrica/tarifa').Servicios & { material: 'propio' | 'cotizar' };
+  /** lo que decía su pantalla; sólo referencia, lo manda el navegador */
+  totalVisto: number | null;
+  notas: string;
+  fotoPath: string | null;
+  nombre: string;
+  telefono: string;
+  correo: string;
+  ciudad: string;
+  estado: EstadoSolicitud;
+  notasInternas: string;
 }
 
 /** Cuenta de cliente creada en el sitio público (tabla cuentas_cliente). */

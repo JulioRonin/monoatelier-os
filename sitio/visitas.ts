@@ -30,7 +30,7 @@ function origen(): string | null {
     } catch { return null; }
 }
 
-export function contarVisita(pagina: 'inicio' | 'cuenta' | 'ar') {
+export function contarVisita(pagina: 'inicio' | 'cuenta' | 'ar' | 'fabricantes') {
     try {
         const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
         const llave = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;

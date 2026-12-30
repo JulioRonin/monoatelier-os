@@ -12,7 +12,7 @@ import type { ResumenVisitas } from '../types';
  */
 
 const RANGOS = [7, 30, 90] as const;
-const PAGINA: Record<string, string> = { inicio: 'Inicio', cuenta: 'Cuenta de cliente', ar: 'Realidad aumentada' };
+const PAGINA: Record<string, string> = { inicio: 'Inicio', cuenta: 'Cuenta de cliente', ar: 'Realidad aumentada', fabricantes: 'Fabricantes' };
 const DISPOSITIVO: Record<string, string> = { telefono: 'Teléfono', tableta: 'Tableta', computadora: 'Computadora' };
 const ORIGEN: Record<string, string> = {
     directo: 'Directo o sin dato', 'google.com': 'Google', 'instagram.com': 'Instagram', 'facebook.com': 'Facebook',

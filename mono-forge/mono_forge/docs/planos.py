@@ -244,9 +244,11 @@ class Despiece(Flowable):
             c.setLineWidth(1.6)
             x0, y0 = cx - w / 2, cy - h / 2 + 3 * mm
             if p.cantos.get("frontal"):
-                c.line(x0, y0, x0, y0 + h)
+                c.line(x0, y0, x0 + w if p.frontal_en_largo else x0,
+                       y0 if p.frontal_en_largo else y0 + h)
             if p.cantos.get("trasero"):
-                c.line(x0 + w, y0, x0 + w, y0 + h)
+                c.line(x0 if p.frontal_en_largo else x0 + w,
+                       y0 + h if p.frontal_en_largo else y0, x0 + w, y0 + h)
             if p.cantos.get("superior"):
                 c.line(x0, y0 + h, x0 + w, y0 + h)
             if p.cantos.get("inferior"):

@@ -142,3 +142,15 @@ def test_simulacion_por_proveedor_diferencia_precios(proyecto):
 def test_costeo_sustituye_sku_por_proveedor(proyecto):
     c = costear(proyecto, Tarifas(), proveedor="Arauco")
     assert c["sustituciones"].get("MEL-BLA-15-IMP") == "MEL-BLA-15-ARA"
+
+
+def test_el_canto_frontal_se_mide_donde_va():
+    """El canto visible de un lateral es su alto (785), no su fondo (600)."""
+    m = gabinete_base("B01", ancho=900)
+    por_rol = {p.rol_estructural: p for p in m.panels if p.rol_estructural != "refuerzo"}
+    lat, base = por_rol["lateral_apoyado"], por_rol["base_portante"]
+    assert lat.ml_canto == pytest.approx(lat.largo / 1000 * lat.cantidad)
+    assert base.ml_canto == pytest.approx(0.9)
+    puerta = por_rol["frente"]
+    assert puerta.ml_canto == pytest.approx(
+        2 * (puerta.largo + puerta.ancho) / 1000 * puerta.cantidad)

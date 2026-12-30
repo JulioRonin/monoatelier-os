@@ -1,7 +1,8 @@
 /**
  * Solicitud de cotización del sitio público.
  *
- * Cuatro pasos y un envío. La solicitud se guarda en `solicitudes_web`
+ * Cinco pasos y un envío; dentro de Mi cuenta son cuatro, porque el contacto
+ * ya se sabe. El HTML es sitio/formulario.html para las dos páginas. La solicitud se guarda en `solicitudes_web`
  * (Supabase) con la llave pública: la RLS sólo le deja INSERTAR, nunca leer,
  * así que desde el sitio nadie puede ver las solicitudes de otros. Se usa
  * fetch directo y no supabase-js para no cargarle 100 kB a la portada.
@@ -11,11 +12,12 @@
  */
 
 import { cargarPrecios, estimar, cifra, detalle, type Estimado, type PrecioPublico } from './estimador';
+import { GRUPOS, basicoDe, listaDetalles, aparteDe, enLista, type Detalles } from './detalles';
 import { sesionCliente, recordarSolicitud, type SesionCliente } from './sesion';
 
-const WHATSAPP = '526565736505';
-const MAX_FOTO = 8 * 1024 * 1024;
-const TIPOS_FOTO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+export const WHATSAPP = '526565736505';
+export const MAX_FOTO = 8 * 1024 * 1024;
+export const TIPOS_FOTO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 const NOMBRE_TIPO: Record<string, string> = {
     cocina: 'Cocina',
@@ -41,6 +43,7 @@ export interface Solicitud {
     etapa: string | null;
     inversion: string | null;
     descripcion: string | null;
+    detalles: Detalles | null;
     foto_path: string | null;
     nombre: string;
     telefono: string;
@@ -92,16 +95,24 @@ export function resumen(s: Solicitud, conFoto: boolean, estimado: Estimado | nul
         if (s.largo_m) lineas.push(`Largo de muros: ${s.largo_m} m`);
         if (s.alto_m) lineas.push(`Altura: ${s.alto_m} m`);
     }
+    for (const [nombre, v] of listaDetalles(s.tipo, s.detalles)) lineas.push(`${nombre}: ${v}`);
     if (s.etapa) lineas.push(`Etapa: ${NOMBRE_ETAPA[s.etapa] ?? s.etapa}`);
     if (s.inversion) lineas.push(`Inversión prevista: ${NOMBRE_INVERSION[s.inversion] ?? s.inversion}`);
     if (s.ciudad) lineas.push(`Ciudad: ${s.ciudad}`);
-    if (estimado) lineas.push(`Estimado que vi en el sitio: ${cifra(estimado)}${estimado.largo === null && estimado.unidad === 'ml' ? ' por metro lineal' : ''}`);
+    if (estimado) lineas.push(`Precio básico en MDF que vi en el sitio: ${cifra(estimado)}${estimado.largo === null && estimado.unidad === 'ml' ? ' por metro lineal' : ''}`);
     if (s.descripcion) lineas.push('', s.descripcion);
     if (conFoto) lineas.push('', 'Les mando mi foto de referencia por aquí.');
     return lineas.join('\n');
 }
 
 const enlaceWhatsApp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+
+/** La misma solicitud con las opciones escritas al final de la descripción (tope: 1500). */
+export function sinColumnaDetalles({ detalles, ...resto }: Solicitud): Omit<Solicitud, 'detalles'> {
+    const opciones = listaDetalles(resto.tipo, detalles).map(([n, v]) => `${n}: ${v}`).join('. ');
+    const texto = [resto.descripcion, opciones].filter(Boolean).join('\n\n').slice(0, 1500);
+    return { ...resto, descripcion: texto || null };
+}
 
 interface Resultado { guardada: boolean; fotoSubida: boolean; }
 
@@ -129,20 +140,36 @@ async function guardar(s: Solicitud, foto: File | null, sesion: SesionCliente | 
         }
     }
 
-    const r = await fetch(`${url}/rest/v1/solicitudes_web`, {
+    const insertar = (fila: object) => fetch(`${url}/rest/v1/solicitudes_web`, {
         method: 'POST',
         headers: { ...cabeceras, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify(s),
+        body: JSON.stringify(fila),
     });
+    let r = await insertar(s);
+    let motivo = r.ok ? '' : await r.text();
+    if (!r.ok && /detalles/.test(motivo)) {
+        // falta la migración 20261229: las opciones viajan en la descripción
+        r = await insertar(sinColumnaDetalles(s));
+        motivo = r.ok ? '' : await r.text();
+    }
     if (!r.ok) {
-        console.warn('La solicitud no se guardó:', r.status, await r.text());
+        console.warn('La solicitud no se guardó:', r.status, motivo);
         return { guardada: false, fotoSubida };
     }
     return { guardada: true, fotoSubida };
 }
 
-export function iniciarSolicitud(form: HTMLFormElement) {
-    const PASOS = 4;
+/** Cuando el formulario vive dentro de Mi cuenta. */
+export interface EnCuenta {
+    /** los datos de la cuenta, leídos cada vez que se abre el formulario */
+    contacto: () => { nombre: string; telefono: string; correo: string };
+    /** la solicitud ya está en la base: hay que refrescar la lista */
+    alGuardar: () => void;
+}
+
+export function iniciarSolicitud(form: HTMLFormElement, enCuenta?: EnCuenta) {
+    const CONTACTO = 5;
+    let PASOS = CONTACTO;
     let paso = 1;
     let enviando = false;
 
@@ -173,6 +200,8 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         if (enfocar) {
             const primero = form.querySelector<HTMLElement>(`[data-paso="${n}"] :is(input:not([type=file]):not([tabindex="-1"]), select, textarea)`);
             primero?.focus({ preventScroll: true });
+            // tras un paso largo (las opciones) el siguiente empezaría a la mitad
+            if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
         }
     };
 
@@ -192,7 +221,7 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         }
         foto = f;
         if (!f) entradaFoto.value = '';
-        const vista = $<HTMLImageElement>('[data-vista]');
+        const vista = $<HTMLImageElement>('[data-foto-vista]');
         if (vista.src) URL.revokeObjectURL(vista.src);
         subir.querySelector<HTMLElement>('.subir__vacio')!.hidden = !!f;
         subir.querySelector<HTMLElement>('.subir__lleno')!.hidden = !f;
@@ -220,6 +249,54 @@ export function iniciarSolicitud(form: HTMLFormElement) {
 
     const valor = (n: string) => (new FormData(form).get(n) ?? '').toString().trim();
 
+    // ── opciones según el espacio ─────────────────────────────────────────
+    const cajaDetalles = $('[data-detalles]');
+    let tipoPintado = '';
+    const pintarDetalles = () => {
+        const tipo = valor('tipo');
+        if (tipo === tipoPintado) return;
+        tipoPintado = tipo;
+        $('[data-detalles-titulo]').textContent = tipo === 'cocina' ? '¿Cómo la imaginas?' : '¿Cómo lo imaginas?';
+        cajaDetalles.replaceChildren(...(GRUPOS[tipo] ?? []).map(g => {
+            const grupo = document.createElement('div');
+            grupo.className = 'detalle';
+            grupo.setAttribute('role', 'group');
+            const titulo = document.createElement('p');
+            titulo.id = `detalle-${g.clave}`;
+            titulo.textContent = g.pregunta;
+            if (g.varias) {
+                const nota = document.createElement('small');
+                nota.textContent = 'Puedes elegir varias';
+                titulo.append(' ', nota);
+            }
+            grupo.setAttribute('aria-labelledby', titulo.id);
+            const lista = document.createElement('div');
+            lista.className = 'detalle__opciones';
+            for (const o of g.opciones) {
+                const etiqueta = document.createElement('label');
+                etiqueta.className = 'opcion opcion--chica';
+                const entrada = document.createElement('input');
+                entrada.type = g.varias ? 'checkbox' : 'radio';
+                entrada.name = `detalle_${g.clave}`;
+                entrada.value = o.valor;
+                const texto = document.createElement('span');
+                texto.textContent = o.nombre;
+                etiqueta.append(entrada, texto);
+                lista.append(etiqueta);
+            }
+            grupo.append(titulo, lista);
+            return grupo;
+        }));
+    };
+    const detallesActuales = (): Detalles | null => {
+        const datos = new FormData(form), d: Detalles = {};
+        for (const g of GRUPOS[valor('tipo')] ?? []) {
+            const v = datos.getAll(`detalle_${g.clave}`).map(String);
+            if (v.length) d[g.clave] = g.varias ? v : v[0];
+        }
+        return Object.keys(d).length ? d : null;
+    };
+
     // ── cotización estimada ───────────────────────────────────────────────
     // Aparece sola en el paso de medidas si ese tipo de espacio tiene precio
     // publicado. Si no lo tiene (o la tabla no responde) no se enseña nada.
@@ -234,14 +311,21 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         cajaEstimado.hidden = !e;
         if (!e) return;
         $('[data-estimado-cifra]').textContent = cifra(e);
-        $('[data-estimado-detalle]').textContent =
-            detalle(e, precios, valor('tipo')) + (e.incluye ? ` ${e.incluye.replace(/\.?$/, '.')}` : '');
+        const tipo = valor('tipo'), d = detallesActuales();
+        $('[data-estimado-detalle]').textContent = detalle(e, precios, tipo);
+        $('[data-estimado-basico]').textContent = basicoDe(tipo, e.incluye);
+        const aparte = aparteDe(tipo, d), cajaAparte = $('[data-estimado-aparte]');
+        cajaAparte.hidden = !aparte.length;
+        cajaAparte.textContent = `Se cotiza aparte lo que elegiste: ${enLista(aparte)}.`;
+        $('[data-estimado-madera]').textContent = d?.material === 'madera'
+            ? 'Elegiste madera: esta cifra es sólo la referencia en MDF. Te cotizamos la madera aparte, porque su precio cambia mucho según la especie.'
+            : 'Si lo quieres en madera se cotiza aparte, porque su precio cambia mucho según la especie.';
     };
     cargarPrecios().then(p => { precios = p; pintarEstimado(); });
 
     // ── sesión de cliente: rellena el contacto y liga la solicitud ────────
     let sesion: SesionCliente | null = null;
-    sesionCliente().then(s => {
+    if (!enCuenta) sesionCliente().then(s => {
         sesion = s;
         if (!s) return;
         for (const [n, v] of [['nombre', s.nombre], ['telefono', s.telefono], ['correo', s.correo]] as const) {
@@ -249,7 +333,9 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         }
     });
     form.addEventListener('input', e => {
-        if (['largo', 'tipo', 'sin_medidas'].includes((e.target as HTMLInputElement).name)) pintarEstimado();
+        const n = (e.target as HTMLInputElement).name;
+        if (n === 'tipo') pintarDetalles();
+        if (['largo', 'tipo', 'sin_medidas'].includes(n) || n.startsWith('detalle_')) pintarEstimado();
     });
 
     // ── validación por paso ───────────────────────────────────────────────
@@ -260,7 +346,7 @@ export function iniciarSolicitud(form: HTMLFormElement) {
             error('tipo', ok ? null : 'Elige el espacio que quieres transformar.');
             return ok;
         }
-        if (n === 2) {
+        if (n === 3) {
             if (sinMedidas.checked) { error('medidas', null); return true; }
             const largo = valor('largo'), alto = valor('alto');
             if (!largo && !alto) {
@@ -276,7 +362,7 @@ export function iniciarSolicitud(form: HTMLFormElement) {
             error('medidas', null);
             return true;
         }
-        if (n === 4) {
+        if (n === CONTACTO) {
             if (valor('nombre').length < 2) { error('contacto', 'Escribe tu nombre.'); campo('nombre').focus(); return false; }
             if (!telefonoValido(valor('telefono'))) { error('contacto', 'Escribe tu WhatsApp a 10 dígitos.'); campo('telefono').focus(); return false; }
             const correo = valor('correo');
@@ -315,6 +401,7 @@ export function iniciarSolicitud(form: HTMLFormElement) {
             etapa: valor('etapa') || null,
             inversion: valor('inversion') || null,
             descripcion: valor('descripcion') || null,
+            detalles: detallesActuales(),
             foto_path: null,
             nombre: valor('nombre'),
             telefono: valor('telefono'),
@@ -330,7 +417,7 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         let r: Resultado = { guardada: false, fotoSubida: false };
         try {
             // se pide otra vez por si el token caducó mientras llenaba el formulario
-            if (sesion) sesion = await sesionCliente();
+            if (sesion || enCuenta) sesion = await sesionCliente();
             r = esRobot ? { guardada: true, fotoSubida: !!foto } : await guardar(solicitud, foto, sesion);
         } catch (err) {
             console.warn('La solicitud no se guardó:', err);
@@ -342,12 +429,11 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         const finEstimado = $('[data-fin-estimado]');
         finEstimado.hidden = !estimado;
         if (estimado) {
-            finEstimado.textContent = `Inversión estimada: ${cifra(estimado)}` +
+            finEstimado.textContent = `Precio básico en MDF: ${cifra(estimado)}` +
                 (estimado.largo === null && estimado.unidad === 'ml' ? ' por metro lineal' : '');
         }
         const fin = $('[data-fin]');
-        form.querySelectorAll<HTMLElement>('[data-paso], .solicitud__pie, .solicitud__paso, .solicitud__avance')
-            .forEach(el => { el.hidden = true; el.style.display = 'none'; });
+        form.classList.add('es-enviada');
         $('[data-fin-titulo]').textContent = r.guardada
             ? `Gracias, ${solicitud.nombre.split(' ')[0]}. Ya la tenemos.`
             : 'Falta un paso: envíala por WhatsApp.';
@@ -364,12 +450,12 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         if (r.guardada && !esRobot) {
             const a = document.createElement('a');
             if (sesion) {
-                a.href = './cuenta/';
-                a.textContent = 'Ver en mi cuenta';
+                a.href = enCuenta ? '#solicitudes' : './cuenta/';
+                a.textContent = enCuenta ? 'Ver mis solicitudes' : 'Ver en mi cuenta';
                 finCuenta.append('Ya quedó en tu cuenta. ', a, '.');
             } else {
                 recordarSolicitud(solicitud.id);
-                a.href = './cuenta/?modo=crear';
+                a.href = enCuenta ? './?modo=crear' : './cuenta/?modo=crear';
                 a.textContent = 'Crea tu cuenta';
                 finCuenta.append(a, ' para seguir esta solicitud y el avance de tu proyecto.');
             }
@@ -380,10 +466,46 @@ export function iniciarSolicitud(form: HTMLFormElement) {
         const wa = $<HTMLAnchorElement>('[data-fin-whatsapp]');
         wa.href = enlaceWhatsApp(resumen(solicitud, faltaFoto || (!r.guardada && !!foto), estimado));
         wa.firstChild!.textContent = r.guardada && !faltaFoto ? 'Continuar por WhatsApp ' : 'Enviar por WhatsApp ';
+        if (r.guardada && sesion && !esRobot) enCuenta?.alGuardar();
         fin.hidden = false;
         fin.focus({ preventScroll: true });
         fin.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
 
-    mostrar(1, false);
+    /** Mi cuenta: toma nombre, WhatsApp y correo de la cuenta y decide si hay que preguntarlos. */
+    const ponerContacto = () => {
+        if (!enCuenta) return;
+        const c = enCuenta.contacto();
+        campo('nombre').value = c.nombre;
+        campo('telefono').value = c.telefono;
+        campo('correo').value = c.correo;
+        // el aviso de privacidad ya lo aceptó al crear la cuenta; sólo se
+        // pregunta el contacto si la cuenta no tiene un WhatsApp usable
+        const completo = c.nombre.trim().length >= 2 && telefonoValido(c.telefono);
+        campo('acepto').checked = completo;
+        PASOS = completo ? CONTACTO - 1 : CONTACTO;
+        $('[data-aviso-cuenta]').hidden = !completo;
+        mostrar(Math.min(paso, PASOS), false);
+    };
+
+    /** Deja el formulario como nuevo. En Mi cuenta, con los datos de la cuenta. */
+    const reiniciar = () => {
+        form.reset();
+        form.classList.remove('es-enviada');
+        $('[data-fin]').hidden = true;
+        enviar.disabled = false;
+        enviar.firstChild!.textContent = 'Enviar solicitud';
+        campo('largo').disabled = campo('alto').disabled = false;
+        elegirFoto(null);
+        form.querySelectorAll<HTMLElement>('[data-error]').forEach(e => { e.hidden = true; });
+        paso = 1;
+        ponerContacto();
+        pintarDetalles();
+        pintarEstimado();
+        mostrar(1, false);
+    };
+
+    // si el navegador restauró una elección al recargar, sus preguntas también
+    if (enCuenta) reiniciar(); else { pintarDetalles(); mostrar(1, false); }
+    return { reiniciar, ponerContacto, enviada: () => form.classList.contains('es-enviada') };
 }

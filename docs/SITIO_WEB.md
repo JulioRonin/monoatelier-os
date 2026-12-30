@@ -24,13 +24,16 @@ un poco de TypeScript.
 | Realidad aumentada y la página del código QR | `sitio/escena/ar.ts`, `sitio/ar/` |
 | El bar en 3D: modelo, texturas y renders | `sitio/escena/bar.py`, `sitio/escena/texturas.py` |
 | Fotos de obra y acercamientos | `sitio/proyectos/revelar.py` |
-| Solicitud de cotización en 4 pasos, con foto de referencia | `sitio/solicitud.ts` |
+| Solicitud de cotización, con foto de referencia (la misma en la portada y en Mi cuenta) | `sitio/formulario.html`, `sitio/solicitud.ts` |
+| Preguntas por tipo de proyecto y qué se cotiza aparte | `sitio/detalles.ts`, `supabase/migrations/20261229_detalles_solicitud.sql` |
+| Panel para carpinteros: medidas, muebles, 3D, hojas y envío | `sitio/fabricantes/`, motor en `lib/fabrica/` |
+| Tarifa y proyectos de fabricantes | `supabase/migrations/20261230_servicio_fabricantes.sql`, plataforma → **Precios** y **Solicitudes** |
 | Cotización estimada: precios públicos y cálculo | `sitio/estimador.ts`, `supabase/migrations/20261218_estimador_web.sql` |
 | Dónde se deciden los precios públicos | plataforma → **Precios → Estimador del sitio** (`components/EstimadorSitio.tsx`) |
 | Cuenta de cliente: registro, entrada y panel | `sitio/cuenta/` |
 | Funciones y permisos de las cuentas | `supabase/migrations/20261219_cuentas_cliente.sql` |
 | Dónde se liga una cuenta con su cliente | plataforma → **Clients → Cuentas del sitio** (`components/CuentasSitio.tsx`) |
-| Términos y aviso de privacidad (**borradores**) | `sitio/terminos/`, `sitio/privacidad/` |
+| Términos y aviso de privacidad | `sitio/terminos/`, `sitio/privacidad/` |
 | Tabla y bucket de solicitudes | `supabase/migrations/20261217_solicitudes_web.sql` |
 | Dónde se atienden | plataforma → **Solicitudes** (`pages/Solicitudes.tsx`) |
 
@@ -122,8 +125,50 @@ estimada: *"Desde $9,120 MXN + IVA — 3.2 m × $2,850 por metro lineal"*.
 - El estimado que vio el cliente queda guardado en su solicitud y aparece en
   su tarjeta. Lo calcula la base al guardar, no el navegador.
 
+- Se anuncia como **precio básico en MDF, con herrajes comunes**, y sin cubierta
+  en cocinas y baños. La madera siempre sale como "se cotiza aparte".
+- Cada espacio tiene sus preguntas (isla, torre para horno, fondo, vestidor…).
+  No cambian la cifra: lo que no entra en el básico se le dice al cliente en el
+  estimado y al equipo en Solicitudes ("Falta cotizar aparte: …"). La lista y
+  qué cuenta como "aparte" están en `sitio/detalles.ts`.
+- Las respuestas se guardan en `solicitudes_web.detalles`. Sin la migración
+  `20261229_detalles_solicitud.sql` llegan escritas en la descripción.
+
 Para activarla: corre `supabase/migrations/20261218_estimador_web.sql` y
 publica los tipos que quieras desde Precios.
+
+## Servicio a fabricantes
+
+`/fabricantes/` es para otros carpinteros: escriben sus muros en centímetros,
+eligen qué quieren (tarja, cajonera, torre, despensa, refrigerador, especiero,
+alacenas, isla), la página propone anchos y ellos los ajustan. Todo se calcula
+en el navegador con `lib/fabrica/`; no usa ningún modelo de IA.
+
+| Archivo de `lib/fabrica/` | Qué hace |
+|---|---|
+| `motor.ts` | De muebles a piezas, con cinta, barrenos y herrajes. Mismas reglas de armado que Forge |
+| `propuesta.ts` | Propone y reparte anchos para llenar el muro exacto |
+| `acomodo.ts` | Acomoda en hojas de 2440 × 1220, fresa de 1/4", sin girar lo que lleva veta |
+| `tarifa.ts` | Mide el trabajo y le pone precio |
+| `salidas.ts`, `documento.ts` | Alzados, lista CSV, DXF por hoja, despiece y cotización imprimibles |
+| `escena.ts` | El 3D, hecho con las mismas piezas que se cortan |
+
+**Cómo se cobra.** El router no corta por desplazamiento, así que se cobra lo
+que de verdad hace: montar la hoja, metros de corte, calados y barrenos. Para
+comparar con una maderería, `pasadasSierra` cuenta los cortes de lado a lado
+que pedirían las mismas piezas y divide el costo entre ellos.
+
+**Antes de publicar la tarifa** (Precios → Tarifa a fabricantes) hay que poner
+los datos reales del router: avance, pasadas, minutos por hoja y costo por
+hora. Los que trae son supuestos. Mientras no se publique, la página enseña
+piezas, hojas y metros, sin precio.
+
+Lo que mandan llega a **Solicitudes → Fabricantes**, con despiece, cotización,
+CSV y DXF. En pantalla el carpintero sólo ve la lista de un mueble. Es una
+barrera comercial, no técnica: el cálculo corre en su navegador.
+
+Pruebas: `npm run prueba:fabrica` (geometría, acomodo y tarifa) y
+`node prueba-sitio.mjs` (permisos de las tablas).
 
 ## Cuenta de cliente
 
@@ -180,10 +225,15 @@ Para activarla:
    confirmación abre el login de la plataforma en vez de la cuenta.
 3. Supabase → Authentication → Sign In / Providers → Email: "Confirm email"
    **activado** (ya lo pedía la migración de Auth).
-4. **Antes de lanzar**: configura un servidor de correo propio (SMTP) en
-   Supabase. El correo que trae Supabase de fábrica sólo deja mandar unos
-   cuantos por hora y es para pruebas: con él, el tercer cliente que se
-   registre en la misma hora no recibe su confirmación.
+4. **Indispensable para que se registren clientes**: configura un servidor de
+   correo propio (SMTP) en Supabase → Authentication → Emails → SMTP Settings.
+   El correo de fábrica sólo escribe a los miembros de tu organización de
+   Supabase: a un cliente le contesta "Email address not authorized" y la página
+   le ofrece WhatsApp. No apagues "Confirm email" para brincarte este paso:
+   cualquiera podría registrarse con el correo de otra persona.
+
+Un correo del equipo no sirve para probar el registro: ya tiene cuenta, así que
+Supabase no manda nada y la página lo dice.
 
 Mientras la migración no esté, la página dice que el acceso de clientes aún
 no está activo y ofrece WhatsApp.
@@ -262,10 +312,9 @@ de Forge (`/?ar=…`) funcionan en los dos dominios.
 
 ## Antes de publicarlo
 
-- [ ] Aviso de privacidad: falta razón social y domicilio del responsable, y
-      quitar el recuadro rojo de "Borrador".
-- [ ] Términos y condiciones: es un borrador armado con la plantilla de
-      cotización y el documento de entrega; falta revisión y quitar el recuadro.
+- [x] Aviso de privacidad y términos: con responsable y domicilio (28 dic 2026).
+      Conviene que los revise un asesor, sobre todo vigencia de la cotización
+      (15 días) y cancelaciones.
 - [ ] Servidor de correo propio en Supabase (ver *Cuenta de cliente*).
 - [ ] Decidir si el sitio muestra la dirección del taller (hoy sólo dice
       "Cd. Juárez · visitas con cita").

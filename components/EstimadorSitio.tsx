@@ -167,7 +167,7 @@ const EstimadorSitio: React.FC = () => {
                                 </label>
                                 <label className="col-span-2 lg:col-span-4 block">
                                     <span className="block text-[10px] uppercase tracking-widest text-gray-400 mb-1">Qué incluye (lo ve el cliente)</span>
-                                    <input value={f.incluye} maxLength={160} placeholder="Mueble sin cubierta"
+                                    <input value={f.incluye} maxLength={160} placeholder="Opcional: algo más que deba saber"
                                         onChange={e => cambiar(f.tipo, { incluye: e.target.value })} className={entrada} aria-label={`Qué incluye, ${nombre}`} />
                                 </label>
                                 <div className="col-span-2 lg:col-span-12 flex flex-wrap items-center justify-between gap-3">

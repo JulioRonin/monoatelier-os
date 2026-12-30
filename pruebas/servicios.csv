@@ -1,0 +1,9 @@
+Service Name,Category,Description,Base Price,Units
+Diseño de Interiores,Interior Design,"Servicio de diseño de interiores, cocinas, baños y closets",$1000.00,Servicio
+Mueble de madera,Industrial Design,"Diseño y fabricación de mueble de madera,
+con medidas y estilo a elegir",$1000.00,Servicio
+Comedor completo,Industrial Design,Comedor de 6 personas,$10000.00,Pz
+Cocina,Industrial Design,Metro lineal de cocina,$1000.00,Mt Lineal
+Closet,Industrial Design,Metro lineal de closet,$1000.00,Mt Lineal
+Muebles de Baño,Industrial Design,Mueble de baño sencillo,$1000.00,pz
+Cubierta de Cocina,StoneWorks,Metro lineal de cuarzo,$2000.00,Mt Lineal

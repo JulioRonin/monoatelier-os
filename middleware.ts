@@ -13,12 +13,12 @@
 import { next, rewrite } from '@vercel/functions';
 
 const DOMINIO = /^(www\.)?monoatelier\.org$/;
-const PAGINAS = ['cuenta', 'ar', 'terminos', 'privacidad'];
+const PAGINAS = ['cuenta', 'ar', 'terminos', 'privacidad', 'fabricantes'];
 
 export const config = {
     runtime: 'nodejs',
     matcher: ['/', '/index.html', '/sitio', '/sitio/', '/sitio/:path*', '/sitio/:path*/', '/cuenta', '/cuenta/', '/ar', '/ar/',
-        '/terminos', '/terminos/', '/privacidad', '/privacidad/'],
+        '/terminos', '/terminos/', '/privacidad', '/privacidad/', '/fabricantes', '/fabricantes/'],
 };
 
 export default function middleware(request: Request): Response {

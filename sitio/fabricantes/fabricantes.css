@@ -1,0 +1,117 @@
+/* Panel para otros fabricantes. Lo común vive en ../estilos.css */
+
+.fab-inicio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-top: var(--nav); align-items: stretch; background: var(--lavanda-2); }
+.fab-inicio__texto { padding: clamp(40px, 6vw, 96px) var(--margen); display: flex; flex-direction: column; gap: 24px; justify-content: center; }
+.fab-inicio h1 { font-size: clamp(2.5rem, 4.9vw, 4.9rem); line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
+.fab-inicio p { font-size: clamp(1.0625rem, 1.35vw, 1.3rem); max-width: 28em; }
+.fab-inicio img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+.fab-inicio__acciones { display: flex; align-items: center; gap: 16px 28px; flex-wrap: wrap; margin-top: 8px; }
+button.enlace { background: none; border: 0; cursor: pointer; text-align: left; }
+
+.fab { display: grid; grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr); }
+.fab__mesa { padding: clamp(40px, 5vw, 80px) clamp(24px, 3vw, 48px) clamp(40px, 5vw, 80px) var(--margen); }
+.fab__mesa h2, .fab-cierre h2 { font-size: clamp(2rem, 3.4vw, 3.3rem); }
+.fab h3 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; }
+.fab h4 { font-size: 1.125rem; font-weight: 500; margin: 26px 0 10px; }
+.fab__grupo { margin-top: 36px; }
+.fab__ayuda { color: var(--tinta-2); margin-top: 6px; }
+
+.fab__muros, .fab__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.fab__chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 0; background: var(--papel); cursor: pointer; }
+.fab__chip:hover { background: var(--gris); }
+.fab__chip[aria-pressed="true"], .fab__chip:has(input:checked) { background: var(--tinta); color: #fff; }
+.fab__chip--nuevo { background: none; text-decoration: underline; text-underline-offset: 5px; padding: 0 10px; }
+.fab__chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.fab__chip:has(input:focus-visible), .fab button:focus-visible { outline: 3px solid var(--lavanda); outline-offset: 3px; }
+.fab__chip i { width: 20px; height: 20px; border-radius: 50%; margin: 0 10px 0 -6px; border: 1.5px solid rgba(255, 255, 255, .7); outline: 1px solid var(--linea); }
+
+.fab__medidas { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 16px; margin-top: 22px; }
+.fab__propuesta { margin-top: 18px; }
+
+.fab__lista { display: grid; border-top: 2px solid var(--tinta); }
+.fab__mueble { display: grid; grid-template-columns: minmax(0, 1fr) 72px 100px auto; gap: 4px 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.fab__mueble.es-activo { background: linear-gradient(90deg, #F6EDCB, #fff); }
+.fab__mueble select, .fab__mueble input[type=number] { width: 100%; min-height: 44px; border: 0; border-bottom: 2px solid var(--linea); background: transparent; padding: 0 4px; border-radius: 0; font-variant-numeric: lining-nums tabular-nums; }
+.fab__mueble :is(select, input):focus { outline: none; border-color: var(--tinta); }
+.fab__botones { display: flex; }
+.fab__botones button { width: 32px; height: 44px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.fab__botones button:hover { background: var(--gris); }
+.fab__botones button[disabled] { opacity: .25; cursor: default; }
+.fab__botones svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.fab__cabeza { font-size: .9375rem; color: var(--tinta-2); padding: 4px 0; }
+.fab__cuadre { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 14px 0; font-variant-numeric: lining-nums tabular-nums; }
+.fab__cuadre.es-mal { color: var(--alerta); font-weight: 500; }
+.fab__casillas { display: grid; gap: 14px; margin-top: 14px; }
+.fab__quitar { margin-top: 24px; color: var(--tinta-2); }
+
+.fab__vista { background: var(--papel); position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100dvh - var(--nav)); padding: 20px clamp(18px, 2.4vw, 36px) 0; display: flex; flex-direction: column; gap: 12px; }
+.fab__pestanas { display: flex; gap: 6px 22px; flex-wrap: wrap; }
+.fab__pestanas button { border: 0; background: none; padding: 8px 0; cursor: pointer; font-size: 1.125rem; border-bottom: 3px solid transparent; min-height: 44px; }
+.fab__pestanas [aria-pressed="true"]:not(.fab__puertas) { border-color: var(--mostaza); }
+.fab__pestanas .fab__puertas { margin-left: auto; text-decoration: underline; text-underline-offset: 5px; }
+.fab__lienzo { flex: 1; min-height: 0; position: relative; }
+.fab__lienzo > * { position: absolute; inset: 0; }
+.fab__lienzo svg.alzado { width: 100%; height: 100%; }
+.fab__lienzo [data-tirador] { cursor: ew-resize; touch-action: none; }
+.fab__tres canvas { display: block; touch-action: none; }
+.fab__hojas { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; align-content: start; }
+.fab__hojas figcaption { color: var(--tinta-2); font-size: .9375rem; margin-top: 4px; }
+.fab__pista { color: var(--tinta-2); font-size: .9375rem; min-height: 1.5em; }
+.fab__cifras { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 calc(-1 * clamp(18px, 2.4vw, 36px)); background: var(--mostaza); }
+.fab__cifras div { padding: 14px clamp(12px, 1.6vw, 24px); display: flex; flex-direction: column-reverse; }
+.fab__cifras dd { font-size: clamp(1.5rem, 2.4vw, 2.3rem); line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+
+.fab-cierre { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--linea); }
+.fab-cierre__cuenta { padding: clamp(40px, 6vw, 96px) clamp(24px, 4vw, 72px) clamp(40px, 6vw, 96px) var(--margen); }
+.fab-cierre__contacto { padding: clamp(40px, 6vw, 96px) var(--margen) clamp(40px, 6vw, 96px) clamp(24px, 4vw, 72px); background: var(--papel); }
+.fab-cierre .campos { margin-top: 26px; }
+.fab-cierre .campos .campos { margin-top: 0; }
+.fab-cierre__contacto .campo :is(input, textarea) { background: var(--blanco); }
+.fab-cierre .boton { justify-self: start; }
+.fab-cierre__fin { display: grid; gap: 18px; justify-items: start; }
+.fab-cierre__fin[hidden] { display: none; }
+.fab-cierre__fin:focus { outline: none; }
+.fab-cierre__renders { display: flex; align-items: center; gap: 14px; }
+.fab-cierre__renders select { min-height: 40px; border: 0; border-bottom: 2px solid var(--tinta); background: transparent; padding: 0 6px; }
+
+.fab-total { background: var(--tinta); color: #fff; padding: clamp(20px, 2.4vw, 32px); margin-top: 32px; }
+.fab-total dl > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 9px 0; border-bottom: 1px solid #37305C; font-variant-numeric: lining-nums tabular-nums; }
+.fab-total small { grid-column: 1; font-size: .9375rem; color: #C9C6DB; }
+.fab-total dd { grid-row: 1; grid-column: 2; }
+.fab-total__cifra { font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.1; letter-spacing: -.03em; margin-top: 20px; font-variant-numeric: lining-nums tabular-nums; }
+.fab-total p { color: #C9C6DB; margin-top: 8px; }
+.fab-total p.fab-total__cifra { color: #fff; }
+
+.fab-muestra { margin-top: 40px; }
+.fab-muestra h3 { font-size: 1.5rem; letter-spacing: -.02em; }
+.fab-muestra__tabla { overflow-x: auto; margin-top: 12px; }
+.fab-muestra table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+.fab-muestra :is(th, td) { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--linea); font-weight: 400; white-space: nowrap; }
+.fab-muestra th { color: var(--tinta-2); border-bottom: 2px solid var(--tinta); }
+.fab-muestra .n { text-align: right; }
+.fab-muestra p { margin-top: 14px; color: var(--tinta-2); }
+
+.fab-pie { background: var(--tinta); color: #fff; padding: 36px var(--margen); display: flex; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .fab-inicio, .fab, .fab-cierre { grid-template-columns: minmax(0, 1fr); }
+  .fab-inicio img { min-height: 0; aspect-ratio: 16 / 10; }
+  .fab__mesa { padding: 40px var(--margen); }
+  .fab__vista { order: -1; position: sticky; z-index: 5; height: min(50dvh, 420px); padding: 6px var(--margen) 0; gap: 4px; border-bottom: 1px solid var(--linea); }
+  .fab__cifras { margin: 0 calc(-1 * var(--margen)); }
+  .fab__cifras div { padding: 6px 4px 6px 12px; }
+  .fab__cifras dt { font-size: .875rem; line-height: 1.2; }
+  .fab__cifras dd { font-size: 1.25rem; }
+  .fab__pista { display: none; }
+  .fab__mesa .fab__grupo { scroll-margin-top: 480px; }
+  .fab-cierre__cuenta, .fab-cierre__contacto { padding: 48px var(--margen); }
+}
+@media (max-width: 560px) {
+  .fab__medidas { grid-template-columns: 1fr 1fr; }
+  .fab__medidas > :first-child { grid-column: 1 / -1; }
+  .fab__mueble { grid-template-columns: minmax(0, 1fr) 68px 104px; gap: 0 10px; }
+  .fab__botones { grid-column: 1 / -1; }
+  .fab__cabeza { display: none; }
+  .fab-muestra :is(th, td) { font-size: .9375rem; padding-right: 9px; }
+  .fab-cierre .campos--dos { grid-template-columns: 1fr; }
+}

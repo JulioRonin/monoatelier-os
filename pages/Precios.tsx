@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { api } from '../lib/api';
 import type { Service, ServiceVariable } from '../types';
 import EstimadorSitio from '../components/EstimadorSitio';
+import TarifaFabricantes from '../components/TarifaFabricantes';
 import {
     Search, Plus, Save, Loader, AlertCircle, ChevronRight, ChevronDown,
     Archive, RotateCcw, Percent, Clock, Info, DollarSign,
@@ -550,6 +551,8 @@ const Precios: React.FC = () => {
             </div>
 
             <EstimadorSitio />
+
+            <TarifaFabricantes />
 
             <p className="text-[11px] text-gray-400 flex items-center gap-2">
                 <Clock size={12} />
