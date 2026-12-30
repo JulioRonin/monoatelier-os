@@ -68,13 +68,24 @@ class Panel:
         return (self.largo / 1000) * (self.ancho / 1000) * self.cantidad
 
     @property
+    def frontal_en_largo(self) -> bool:
+        """¿El canto frontal corre a lo LARGO de la pieza?
+
+        En el casco sí: un lateral de 785 × 600 se encinta en sus 785, y una
+        base de 900 × 600 en sus 900. En las puertas (que llevan los cuatro) y
+        en los laterales de cajón, "frontal" es el lado del ancho.
+        """
+        return self.rol_estructural not in ("frente", "lateral_caja")
+
+    @property
     def ml_canto(self) -> float:
         """Metros lineales de cubrecanto de esta pieza."""
         ml = 0.0
+        frente = self.largo if self.frontal_en_largo else self.ancho
         if self.cantos.get("frontal"):
-            ml += self.ancho / 1000
+            ml += frente / 1000
         if self.cantos.get("trasero"):
-            ml += self.ancho / 1000
+            ml += frente / 1000
         if self.cantos.get("superior"):
             ml += self.largo / 1000
         if self.cantos.get("inferior"):

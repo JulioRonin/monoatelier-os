@@ -1,7 +1,9 @@
 
+import { leerProyecto } from './fabrica/leer';
+import type { Tarifa } from './fabrica/tarifa';
 import { supabase } from './supabaseClient';
 import { createClient } from '@supabase/supabase-js';
-import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador, CuentaCliente, AvanceProyecto, ResumenVisitas } from '../types';
+import { Project, Client, Quote, ProjectStatus, PriorityLevel, PhaseEnum, User, ForgeModel, ForgeJob, FichaLectura, Service, ServiceVariable, TipoVariante, FacturaExterna, RepPago, SolicitudWeb, EstadoSolicitud, PrecioEstimador, ProyectoFabricante, CuentaCliente, AvanceProyecto, ResumenVisitas } from '../types';
 import { prepararFoto } from './imagen';
 import type { CfdiExterno } from './cfdi';
 
@@ -1333,6 +1335,59 @@ export const api = {
         }, { onConflict: 'tipo' }).select('tipo');
         if (error) throw error;
         if (!data?.length) throw new Error('El precio no se guardó: tu sesión no tiene permiso.');
+    },
+
+    /** Tarifa del servicio a fabricantes. Lanza si falla; publicada = la ve el sitio. */
+    async getTarifaFabricantes(): Promise<{ tarifa: Partial<Tarifa>; publicada: boolean }> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase.from('tarifa_fabricantes').select('*');
+        if (error) throw error;
+        const filas = data || [];
+        return {
+            tarifa: Object.fromEntries(filas.map((d: any) => [d.clave, Number(d.precio)])),
+            publicada: filas.length > 0 && filas.every((d: any) => d.activo),
+        };
+    },
+
+    async guardarTarifaFabricantes(tarifa: Tarifa, publicada: boolean): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const filas = Object.entries(tarifa).map(([clave, precio]) => ({
+            clave, precio, activo: publicada, actualizado: new Date().toISOString(),
+        }));
+        const { data, error } = await supabase.from('tarifa_fabricantes').upsert(filas, { onConflict: 'clave' }).select('clave');
+        if (error) throw error;
+        if (data?.length !== filas.length) throw new Error('La tarifa no se guardó: tu sesión no tiene permiso.');
+    },
+
+    async getProyectosFabricante(): Promise<ProyectoFabricante[]> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data, error } = await supabase
+            .from('proyectos_fabricante').select('*').order('creado', { ascending: false });
+        if (error) throw error;
+        return (data || []).map((d: any): ProyectoFabricante => ({
+            id: d.id, creado: d.creado,
+            proyecto: leerProyecto(d.proyecto),
+            servicios: {
+                corte: d.servicios?.corte === true, encintado: d.servicios?.encintado === true,
+                cotizacion: d.servicios?.cotizacion === true,
+                renders: Math.min(20, Math.max(0, Math.round(Number(d.servicios?.renders) || 0))),
+                material: d.servicios?.material === 'cotizar' ? 'cotizar' : 'propio',
+            },
+            totalVisto: d.total_visto == null ? null : Number(d.total_visto),
+            notas: d.notas || '', fotoPath: d.foto_path,
+            nombre: d.nombre, telefono: d.telefono, correo: d.correo || '', ciudad: d.ciudad || '',
+            estado: d.estado, notasInternas: d.notas_internas || '',
+        }));
+    },
+
+    async actualizarProyectoFabricante(id: string, cambios: { estado?: EstadoSolicitud; notasInternas?: string }): Promise<void> {
+        if (!supabase) throw new Error("Supabase not configured");
+        const fila: Record<string, unknown> = {};
+        if (cambios.estado !== undefined) fila.estado = cambios.estado;
+        if (cambios.notasInternas !== undefined) fila.notas_internas = cambios.notasInternas || null;
+        const { data, error } = await supabase.from('proyectos_fabricante').update(fila).eq('id', id).select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('No se actualizó: tu sesión no tiene permiso o ya no existe.');
     },
 
     async actualizarSolicitudWeb(id: string, cambios: { estado?: EstadoSolicitud; notasInternas?: string }): Promise<void> {

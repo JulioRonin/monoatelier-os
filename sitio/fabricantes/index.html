@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es-MX">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diseño, despiece y corte CNC para carpinteros, Mono Atelier</title>
+  <meta name="description"
+    content="¿Eres carpintero? Escribe tus medidas y arma la cocina en pantalla: te damos diseño, renders, cotización formal, despiece con medidas, corte en CNC y encintado en Ciudad Juárez." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="canonical" href="https://www.monoatelier.org/fabricantes/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.monoatelier.org/fabricantes/" />
+  <meta property="og:image" content="https://www.monoatelier.org/compartir.jpg" />
+  <meta property="og:title" content="Diseñamos y cortamos para otros talleres" />
+  <meta property="og:description" content="Escribe tus medidas, arma el proyecto y recibe despiece, corte en CNC y encintado." />
+  <meta property="og:locale" content="es_MX" />
+  <link rel="stylesheet" href="../estilos.css" />
+  <link rel="stylesheet" href="./fabricantes.css" />
+</head>
+
+<body>
+  <a class="salto" href="#panel">Saltar al panel</a>
+  <header class="nav">
+    <a class="marca" href="../" aria-label="Mono Atelier, inicio">
+      <svg class="marca__figura" viewBox="0 0 92 40" aria-hidden="true">
+        <circle cx="14" cy="25" r="13" fill="#E1C34F" />
+        <path d="M30 38 51 4 72 38z" fill="#7D88B4" />
+        <rect x="80" y="2" width="11" height="36" fill="#D9D9DC" />
+      </svg>
+      <span class="marca__nombre">Mono Atelier</span>
+    </a>
+    <a class="enlace" href="../">Volver<span class="nav__largo"> al sitio</span></a>
+  </header>
+
+  <main>
+    <section class="fab-inicio">
+      <div class="fab-inicio__texto">
+        <h1>Diseñamos y cortamos para otros talleres</h1>
+        <p>Tú traes al cliente y las medidas. Nosotros te damos el diseño, los renders, la cotización formal y todas las
+          piezas cortadas y encintadas, con su lista para que tú armes e instales.</p>
+        <div class="fab-inicio__acciones">
+          <a class="boton" href="#panel">Armar mi proyecto</a>
+          <button class="enlace" type="button" data-ejemplo>Ver una cocina de ejemplo</button>
+        </div>
+      </div>
+      <img src="./ejemplo.webp" width="1600" height="1000" alt="Modelo 3D de una cocina de nogal con isla, hecho con las mismas piezas que se van a cortar" />
+    </section>
+
+    <section class="fab" id="panel" data-panel aria-label="Panel para armar el proyecto">
+      <div class="fab__mesa">
+        <h2>Tu proyecto</h2>
+        <div class="fab__grupo">
+          <h3>Espacio</h3>
+          <p class="fab__ayuda">Medidas en centímetros, de muro a muro y de piso a plafón.</p>
+          <div class="fab__muros" data-muros></div>
+          <div data-muro></div>
+        </div>
+        <div class="fab__grupo">
+          <h3>Acabados</h3>
+          <div data-acabados></div>
+        </div>
+      </div>
+
+      <div class="fab__vista">
+        <div class="fab__pestanas" role="group" aria-label="Qué ver">
+          <button type="button" data-ver="alzado" aria-pressed="true">Alzado</button>
+          <button type="button" data-ver="3d" aria-pressed="false">3D</button>
+          <button type="button" data-ver="hojas" aria-pressed="false">Hojas</button>
+          <button type="button" class="fab__puertas" data-puertas aria-pressed="false" hidden>Abrir puertas</button>
+        </div>
+        <div class="fab__lienzo" data-lienzo></div>
+        <p class="fab__pista" data-pista></p>
+        <p class="error" role="status" data-aviso hidden></p>
+        <dl class="fab__cifras" data-cifras></dl>
+      </div>
+    </section>
+
+    <form class="fab-cierre" data-envio novalidate>
+      <div class="fab-cierre__cuenta">
+        <h2>Qué necesitas de nosotros</h2>
+        <div data-servicios></div>
+        <div data-presupuesto></div>
+        <div data-muestra></div>
+      </div>
+      <div class="fab-cierre__contacto">
+        <div data-formulario>
+          <h2>Mándanos tu proyecto</h2>
+          <p class="fab__ayuda">Lo revisamos contigo antes de cortar. Las medidas finales las confirmas tú.</p>
+          <div class="campos">
+            <label class="campo"><span>Nombre del proyecto</span><input name="proyecto" maxlength="80" placeholder="Cocina de la familia Ruiz" /></label>
+            <div class="campos campos--dos">
+              <label class="campo"><span>Tu nombre o taller</span><input name="nombre" maxlength="120" autocomplete="name" required /></label>
+              <label class="campo"><span>WhatsApp</span><input name="telefono" type="tel" maxlength="24" autocomplete="tel" required /></label>
+              <label class="campo"><span>Correo, opcional</span><input name="correo" type="email" maxlength="160" autocomplete="email" /></label>
+              <label class="campo"><span>Ciudad, opcional</span><input name="ciudad" maxlength="80" autocomplete="address-level2" /></label>
+            </div>
+            <label class="subir" data-subir>
+              <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" />
+              <span class="subir__vacio"><b>Sube tu croquis o el render que te dieron</b>JPG o PNG, hasta 8 MB</span>
+              <span class="subir__lleno" hidden><img alt="" data-foto-vista /><b data-archivo></b></span>
+            </label>
+            <label class="casilla"><input type="checkbox" name="solo_croquis" /><span>Todavía no armo nada aquí: dibújenlo ustedes a partir de mi croquis</span></label>
+            <label class="campo"><span>Algo más que debamos saber, opcional</span><textarea name="notas" maxlength="1500" placeholder="Columnas, tuberías, modelo de horno, fecha en que lo necesitas"></textarea></label>
+            <label class="casilla"><input type="checkbox" name="acepto" required /><span>Acepto el <a href="../privacidad/" target="_blank">aviso de privacidad</a></span></label>
+            <input class="trampa" name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <p class="error" role="alert" data-error hidden></p>
+            <button class="boton" type="submit" data-enviar>Enviar proyecto</button>
+          </div>
+        </div>
+        <div class="fab-cierre__fin" data-fin tabindex="-1" hidden></div>
+      </div>
+    </form>
+  </main>
+
+  <footer class="fab-pie">
+    <p>Mono Atelier, Ciudad Juárez. <a href="https://wa.me/526565736505" target="_blank" rel="noopener">WhatsApp +52 656 573 6505</a></p>
+    <p><a href="../terminos/">Términos y condiciones</a></p>
+  </footer>
+
+  <script type="module" src="./panel.ts"></script>
+</body>
+
+</html>

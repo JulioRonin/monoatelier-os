@@ -26,6 +26,8 @@ un poco de TypeScript.
 | Fotos de obra y acercamientos | `sitio/proyectos/revelar.py` |
 | Solicitud de cotización, con foto de referencia (la misma en la portada y en Mi cuenta) | `sitio/formulario.html`, `sitio/solicitud.ts` |
 | Preguntas por tipo de proyecto y qué se cotiza aparte | `sitio/detalles.ts`, `supabase/migrations/20261229_detalles_solicitud.sql` |
+| Panel para carpinteros: medidas, muebles, 3D, hojas y envío | `sitio/fabricantes/`, motor en `lib/fabrica/` |
+| Tarifa y proyectos de fabricantes | `supabase/migrations/20261230_servicio_fabricantes.sql`, plataforma → **Precios** y **Solicitudes** |
 | Cotización estimada: precios públicos y cálculo | `sitio/estimador.ts`, `supabase/migrations/20261218_estimador_web.sql` |
 | Dónde se deciden los precios públicos | plataforma → **Precios → Estimador del sitio** (`components/EstimadorSitio.tsx`) |
 | Cuenta de cliente: registro, entrada y panel | `sitio/cuenta/` |
@@ -134,6 +136,39 @@ estimada: *"Desde $9,120 MXN + IVA — 3.2 m × $2,850 por metro lineal"*.
 
 Para activarla: corre `supabase/migrations/20261218_estimador_web.sql` y
 publica los tipos que quieras desde Precios.
+
+## Servicio a fabricantes
+
+`/fabricantes/` es para otros carpinteros: escriben sus muros en centímetros,
+eligen qué quieren (tarja, cajonera, torre, despensa, refrigerador, especiero,
+alacenas, isla), la página propone anchos y ellos los ajustan. Todo se calcula
+en el navegador con `lib/fabrica/`; no usa ningún modelo de IA.
+
+| Archivo de `lib/fabrica/` | Qué hace |
+|---|---|
+| `motor.ts` | De muebles a piezas, con cinta, barrenos y herrajes. Mismas reglas de armado que Forge |
+| `propuesta.ts` | Propone y reparte anchos para llenar el muro exacto |
+| `acomodo.ts` | Acomoda en hojas de 2440 × 1220, fresa de 1/4", sin girar lo que lleva veta |
+| `tarifa.ts` | Mide el trabajo y le pone precio |
+| `salidas.ts`, `documento.ts` | Alzados, lista CSV, DXF por hoja, despiece y cotización imprimibles |
+| `escena.ts` | El 3D, hecho con las mismas piezas que se cortan |
+
+**Cómo se cobra.** El router no corta por desplazamiento, así que se cobra lo
+que de verdad hace: montar la hoja, metros de corte, calados y barrenos. Para
+comparar con una maderería, `pasadasSierra` cuenta los cortes de lado a lado
+que pedirían las mismas piezas y divide el costo entre ellos.
+
+**Antes de publicar la tarifa** (Precios → Tarifa a fabricantes) hay que poner
+los datos reales del router: avance, pasadas, minutos por hoja y costo por
+hora. Los que trae son supuestos. Mientras no se publique, la página enseña
+piezas, hojas y metros, sin precio.
+
+Lo que mandan llega a **Solicitudes → Fabricantes**, con despiece, cotización,
+CSV y DXF. En pantalla el carpintero sólo ve la lista de un mueble. Es una
+barrera comercial, no técnica: el cálculo corre en su navegador.
+
+Pruebas: `npm run prueba:fabrica` (geometría, acomodo y tarifa) y
+`node prueba-sitio.mjs` (permisos de las tablas).
 
 ## Cuenta de cliente
 

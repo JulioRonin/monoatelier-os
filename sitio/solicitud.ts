@@ -15,9 +15,9 @@ import { cargarPrecios, estimar, cifra, detalle, type Estimado, type PrecioPubli
 import { GRUPOS, basicoDe, listaDetalles, aparteDe, enLista, type Detalles } from './detalles';
 import { sesionCliente, recordarSolicitud, type SesionCliente } from './sesion';
 
-const WHATSAPP = '526565736505';
-const MAX_FOTO = 8 * 1024 * 1024;
-const TIPOS_FOTO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+export const WHATSAPP = '526565736505';
+export const MAX_FOTO = 8 * 1024 * 1024;
+export const TIPOS_FOTO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 const NOMBRE_TIPO: Record<string, string> = {
     cocina: 'Cocina',

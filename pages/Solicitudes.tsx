@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { SolicitudWeb, EstadoSolicitud } from '../types';
 import { listaDetalles, aparteDe, enLista } from '../sitio/detalles';
 import VisitasSitio from '../components/VisitasSitio';
+import ProyectosFabricante from '../components/ProyectosFabricante';
 import { Inbox, MessageCircle, Mail, Image as ImageIcon, RefreshCw, Loader2 } from 'lucide-react';
 
 /**
@@ -129,6 +130,7 @@ const Solicitudes: React.FC = () => {
             </div>
 
             <VisitasSitio version={version} />
+            <ProyectosFabricante version={version} />
 
             {error && (
                 <div role="alert" className="border border-red-300 bg-red-50 text-red-900 p-4 rounded text-sm">{error}</div>

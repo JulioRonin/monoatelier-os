@@ -53,6 +53,7 @@ export default defineConfig(({ mode }) => {
             terminos: path.resolve(__dirname, 'sitio/terminos/index.html'),
             cuenta: path.resolve(__dirname, 'sitio/cuenta/index.html'),
             ar: path.resolve(__dirname, 'sitio/ar/index.html'),
+            fabricantes: path.resolve(__dirname, 'sitio/fabricantes/index.html'),
           },
         },
       },

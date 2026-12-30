@@ -418,5 +418,41 @@ ok(r.error, 'un cliente tampoco');
 r = await como('anon', null, `insert into public.visitas_web (dia, visitante, pagina, dispositivo, nueva) values (now(), '${V1}', 'inicio', 'x', true)`);
 ok(r.error, 'y nadie escribe directo en la tabla');
 
+// ── 11. servicio a fabricantes ──────────────────────────────────────────
+await db.exec('create table if not exists public.ajustes (clave text primary key, valor jsonb not null, descripcion text, actualizado_el timestamptz default now())');
+const fabrica = readFileSync('supabase/migrations/20261230_servicio_fabricantes.sql', 'utf8');
+await db.exec(fabrica);
+await db.exec(fabrica); // idempotente
+r = await como('anon', null, 'select * from public.tarifa_fabricantes');
+ok(!r.error && r.filas.length === 0, 'la tarifa nace sin publicar');
+await como('authenticated', JULIO, 'update public.tarifa_fabricantes set activo = true');
+r = await como('anon', null, 'select clave, precio from public.tarifa_fabricantes');
+ok(r.filas?.length === 10, 'publicada, el sitio lee los 10 precios');
+await como('anon', null, 'update public.tarifa_fabricantes set precio = 0');
+await como('authenticated', MARIANA, 'update public.tarifa_fabricantes set precio = 0');
+r = await como('authenticated', JULIO, 'select min(precio)::float p from public.tarifa_fabricantes');
+ok(r.filas?.[0].p === 0.8, 'pero ni un visitante ni un cliente la cambian');
+const PF = '61111111-2222-4333-8444-555555555555', PF2 = '62111111-2222-4333-8444-555555555555';
+const mandar = (id, extra = {}) => {
+  const f = { id, proyecto: '{"muros":[]}', servicios: '{"corte":true}', nombre: 'Taller', telefono: '6561234567', consentimiento: new Date().toISOString(), ...extra };
+  const k = Object.keys(f);
+  return como('anon', null, `insert into public.proyectos_fabricante (${k}) values (${k.map((_, i) => '$' + (i + 1))})`, Object.values(f));
+};
+r = await mandar(PF);
+ok(!r.error, 'un carpintero manda su proyecto' + (r.error ? ': ' + r.error : ''));
+ok((await mandar(PF2, { proyecto: null })).error, 'sin proyecto ni croquis no entra');
+ok((await mandar(PF2, { proyecto: null, foto_path: `${PF}/referencia.jpg` })).error, 'ni apuntando al croquis de otro');
+ok(!(await mandar(PF2, { proyecto: null, foto_path: `${PF2}/referencia.jpg` })).error, 'sólo con su croquis sí');
+ok((await mandar('63111111-2222-4333-8444-555555555555', { estado: 'cotizada' })).error, 'y no escribe lo que es del equipo');
+ok((await mandar('63111111-2222-4333-8444-555555555555', { proyecto: JSON.stringify({ x: 'a'.repeat(31000) }) })).error, 'ni manda algo enorme');
+ok((await como('anon', null, 'select * from public.proyectos_fabricante')).error, 'nadie los lee sin sesión');
+r = await como('authenticated', MARIANA, 'select * from public.proyectos_fabricante');
+ok(r.error || r.filas.length === 0, 'un cliente tampoco');
+r = await como('authenticated', JULIO, 'select * from public.proyectos_fabricante');
+ok(r.filas?.length === 2, 'el equipo ve los dos');
+await visita(null, '45111111-2222-4333-8444-555555555555', 'fabricantes');
+r = await db.query(`select count(*)::int n from public.visitas_web where pagina = 'fabricantes'`);
+ok(r.rows[0].n === 1, 'y la página nueva se cuenta en visitas');
+
 if (fallas.length) { console.error(`\n✗ ${fallas.length} fallas`); process.exit(1); }
 console.log('\n✓ el sitio sólo puede dejar una solicitud nueva con su foto y leer los precios publicados;\n  un cliente con cuenta ve lo suyo y nada más; leer, atender, ligar y anunciar es del equipo.');

@@ -467,6 +467,25 @@ export interface PrecioEstimador {
   actualizado?: string;
 }
 
+/** Proyecto que un carpintero mandó desde /fabricantes/ (tabla proyectos_fabricante). */
+export interface ProyectoFabricante {
+  id: string;
+  creado: string;
+  /** null cuando sólo mandó su croquis */
+  proyecto: import('./lib/fabrica/motor').Proyecto | null;
+  servicios: import('./lib/fabrica/tarifa').Servicios & { material: 'propio' | 'cotizar' };
+  /** lo que decía su pantalla; sólo referencia, lo manda el navegador */
+  totalVisto: number | null;
+  notas: string;
+  fotoPath: string | null;
+  nombre: string;
+  telefono: string;
+  correo: string;
+  ciudad: string;
+  estado: EstadoSolicitud;
+  notasInternas: string;
+}
+
 /** Cuenta de cliente creada en el sitio público (tabla cuentas_cliente). */
 export interface CuentaCliente {
   id: string;
